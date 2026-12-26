@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mau family house</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 15V2h12v13H9v-5H6v5z' fill='%23c8281e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="view" aria-label="3D model of the house"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <header><h1>Mau family house</h1><p id="blurb">Loading the model…</p></header>
+  <nav id="floors" aria-label="Choose a floor"></nav>
+  <div id="walkhelp" hidden>
+    <p><b id="where"></b><span id="keys">Drag to look. W A S D or arrow keys to move. Walk into the stair to change floor.</span><span id="keysTouch">Drag to look, arrows to move.</span></p>
+    <button id="exit">Leave walk</button>
+  </div>
+  <div id="pad" hidden>
+    <button data-k="KeyW" aria-label="Forward">↑</button><button data-k="KeyA" aria-label="Left">←</button><button data-k="KeyS" aria-label="Back">↓</button><button data-k="KeyD" aria-label="Right">→</button>
+  </div>
+  <div id="pick" role="status" hidden><p><b id="pickName"></b><span id="pickSize"></span></p><button id="pickGo">Stand here</button><button id="pickNo" aria-label="Close">×</button></div>
+  <button id="sunBtn" aria-expanded="false" aria-controls="sun">Light</button>
+  <section id="sun" aria-label="Sun and light">
+    <label for="hour">Time <output id="hourOut"></output></label><input id="hour" type="range" min="5" max="21" step="0.25">
+    <label for="season">Season</label><select id="season"><option value="172">Summer, June</option><option value="80">Spring, March</option><option value="355">Winter, December</option></select>
+    <label for="facing">Front faces</label><select id="facing"><option value="0">North</option><option value="90">East</option><option value="180">South</option><option value="270">West</option></select>
+    <label for="detail">Detail</label><select id="detail"><option value="high">High</option><option value="fast">Fast</option></select>
+  </section>
+  <p id="wait" role="status">Placing furniture…</p>
+</main>
+<aside>
+  <div id="tabs" role="tablist"></div>
+  <div id="panel" role="tabpanel" tabindex="0"></div>
+</aside>
+<div id="print"></div>
+<script src="vendor/three-r180.js"></script>
+<script src="vendor/assets.js"></script>
+<script src="house.js"></script>
+<script src="plan.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
