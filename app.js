@@ -76,15 +76,15 @@
   function setLevel(l, move = true) {
     if (walk) leave(); level = l; MODEL.show(l); lampHeight(Math.max(l, 0)); renderer.shadowMap.needsUpdate = true;
     const far = Math.max(1, 1.25 / cam.aspect), near = compact.matches ? Math.max(1.06, .93 / cam.aspect) : far;
-    if (move) l < 0 ? goTo(new T.Vector3(44, 34, 100).multiplyScalar(far), new T.Vector3(0, 18, 7)) : goTo(new T.Vector3(10 * near, floors[l].z + 62 * near, 7 + 36 * near), new T.Vector3(0, floors[l].z, compact.matches ? 9 : 8));
-    $('blurb').textContent = l < 0 ? `${built().toLocaleString('en-IN')} sq ft over three floors including the porch, plus a usable terrace. Drag to turn, scroll or pinch to zoom.` : floors[l].blurb;
+    if (move) l < 0 ? goTo(new T.Vector3(42, 30, 92).multiplyScalar(far), new T.Vector3(0, 14, 7)) : goTo(new T.Vector3(10 * near, floors[l].z + 62 * near, 7 + 36 * near), new T.Vector3(0, floors[l].z, compact.matches ? 9 : 8));
+    $('blurb').textContent = l < 0 ? `${built().toLocaleString('en-IN')} sq ft including the porch, plus a covered terrace for events. Drag to turn, scroll or pinch to zoom.` : floors[l].blurb;
     drawNav(); drawLabels(); if (tab === 'rooms' || tab === 'plans') drawPanel();
     history.replaceState(null, '', '#' + views[l + 1].id); redraw();
   }
-  const built = () => Math.round((W * (D - HOUSE.FY) * 3) / 10) * 10;
+  const built = () => Math.round((W * (D - HOUSE.FY) * 2 + 9.5 * 16.05 + 8.03 * 9.63) / 10) * 10; // two floors, stair room and terrace toilets
   const lampHeight = l => lamps.forEach(p => { p.position.y = floors[l].z + 7.6; });
   function drawNav() {
-    $('floors').innerHTML = [4, 3, 2, 1, 0].map(i => `<button data-l="${i - 1}" aria-pressed="${level === i - 1}">${i ? views[i].name : 'Whole <i>house</i>'}</button>`).join('') + '<button class="walk">Walk <i>inside</i></button>';
+    $('floors').innerHTML = views.map((_, i) => i).reverse().map(i => `<button data-l="${i - 1}" aria-pressed="${level === i - 1}">${i ? views[i].name : 'Whole <i>house</i>'}</button>`).join('') + '<button class="walk">Walk <i>inside</i></button>';
   }
   $('floors').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.l) setLevel(+b.dataset.l); else { const f = Math.max(level, 0); enter(f, floors[f].rooms[f ? 0 : 1]); } });
 
@@ -136,7 +136,7 @@
     const was = w.base !== null, now = inStair(nx, ny) && !(w.f === 0 && !was && nx > S.mid); // under the stair there is a room
     if (now) {
       if (!was) { // only enter from the open end, going up on the left or down on the right
-        if (w.y >= S.y0) return; const b = nx < S.mid ? w.f : w.f - 1; if (b < 0 || b > 2 || nx < S.x0 + .3) return; w.base = b;
+        if (w.y >= S.y0) return; const b = nx < S.mid ? w.f : w.f - 1; if (b < 0 || b > floors.length - 2 || nx < S.x0 + .3) return; w.base = b;
       } else {
         if (nx < S.x0 + R || nx > S.x1 - R || ny > S.y1 - R) return;
         if (ny < S.yL && ((w.x < S.mid) !== (nx < S.mid))) return;
@@ -146,7 +146,7 @@
     w.x = nx; w.y = ny;
   }
   const hit = (f, x, y) => MODEL.solids[f].some(r => { const dx = x - Math.max(r[0], Math.min(x, r[2])), dy = y - Math.max(r[1], Math.min(y, r[3])); return dx * dx + dy * dy < R * R; })
-    || (f && f < 3 && !(x > 0 && x < W && y > HOUSE.FY && y < D));
+    || (f && f < floors.length - 1 && !(x > 0 && x < W && y > HOUSE.FY && y < D));
   function stepWalk(dt) {
     const w = walk, on = (a, b) => keys.has(a) || keys.has(b) ? 1 : 0, f = on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown'), s = on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft');
     if (f || s) {
@@ -172,19 +172,19 @@
   const PAINT = { Sand: '#cfbd9d', 'Warm grey': '#b3aa9c', Clay: '#c0957a', White: '#efece5' };
   let paint = store.get('paint', 'Sand'); if (!PAINT[paint]) paint = 'Sand'; MODEL.M.out.color.set(PAINT[paint]);
   const m2 = a => (a / 10.764).toFixed(1);
-  const costs = Object.assign({ rate: 2200, years: 5, infl: 6, kitchen: 700000, solar: 500000, site: 500000, fees: 8 }, store.get('costs', {})); if (costs.solar === 300000) costs.solar = 500000; // was the 5 kW figure
+  const costs = Object.assign({ rate: 2200, years: 5, infl: 6, kitchen: 700000, solar: 500000, roof: 600000, site: 500000, fees: 8 }, store.get('costs', {})); if (costs.solar === 300000) costs.solar = 500000; // was the 5 kW figure
   const pf = () => Math.max(level, 0);
   const panels = {
     rooms: () => `<h2>Rooms</h2><p class="dim">Clear sizes between walls. Pick a room to stand in it.</p><p class="small">${level < 0 ? '' : floors[level].blurb}</p>` + floors.map((f, i) => level >= 0 && level !== i ? '' : `<h3>${f.name}</h3>` + f.rooms.map((r, j) => `<button class="room" data-r="${i},${j}"><b><i class="num">${j + 1}. </i>${r.n}</b><span>${Math.round(PLAN.area(r))} sq ft</span><small>${r.parts ? 'Open plan' : PLAN.size(r)}, ${m2(PLAN.area(r))} m². ${r.note}</small></button>`).join('')).join(''),
     plans: () => `<h2>${floors[pf()].name} plan</h2><div class="pick">${floors.map((f, i) => `<button data-p="${i}" aria-pressed="${pf() === i}">${f.short}</button>`).join('')}</div><button class="act small" data-zoom>Enlarge plan</button><div class="planbox">${PLAN.svg(floors[pf()])}</div><p class="dim">Red arcs show which way doors swing. Outer walls 9 inches, inner walls 4½ inches, floor to floor 10′ 6″. For discussion with your architect, not for construction.</p><button class="act" data-print>Print all plans</button>`,
-    ideas: () => `<h2>Making it compact</h2><p>These choices shrink the fixed parts, so more of the floor stays free.</p><dl>${HOUSE.ideas.map(d => `<dt>${d[0]}</dt><dd>${d[1]}</dd><dd class="dim">${d[2]} floor</dd>`).join('')}</dl><h2 style="margin-top:28px">Keeping the solar panels clean</h2><p>Fifteen 550 W panels, 8.25 kW, about 420 sq ft.</p><dl>${HOUSE.solar.map(d => `<dt>${d[0]}</dt><dd>${d[1]}</dd>`).join('')}</dl><h2 style="margin-top:28px">Not done yet, worth considering</h2><dl>${HOUSE.later.map(d => `<dt>${d[0]}</dt><dd>${d[1]}</dd>`).join('')}</dl>`,
+    ideas: () => `<h2>Making it compact</h2><p>These choices shrink the fixed parts, so more of the floor stays free.</p><dl>${HOUSE.ideas.map(d => `<dt>${d[0]}</dt><dd>${d[1]}</dd><dd class="dim">${d[2]} floor</dd>`).join('')}</dl><h2 style="margin-top:28px">Keeping the solar panels clean</h2><p>Sixteen 550 W panels, 8.8 kW, about 440 sq ft.</p><dl>${HOUSE.solar.map(d => `<dt>${d[0]}</dt><dd>${d[1]}</dd>`).join('')}</dl><h2 style="margin-top:28px">Not done yet, worth considering</h2><dl>${HOUSE.later.map(d => `<dt>${d[0]}</dt><dd>${d[1]}</dd>`).join('')}</dl>`,
     build: () => `<h2>Outside colour</h2><p class="dim">Try it on the house. The mid tones hide dust best.</p><div class="pick">${Object.keys(PAINT).map(k => `<button data-paint="${k}" aria-pressed="${paint === k}"><i style="background:${PAINT[k]}"></i>${k}</button>`).join('')}</div><h2>Keeping the dust off</h2><dl>${HOUSE.dust.map(d => `<dt>${d[0]}</dt><dd>${d[1]}</dd>`).join('')}</dl><h2 style="margin-top:28px">One small set of materials</h2><p>The Swiss look comes mostly from restraint: few materials, straight lines, storage behind flat doors. These should all be easy to buy and service in Varanasi or Lucknow.</p><dl>${HOUSE.materials.map(m => `<dt>${m[0]}</dt><dd>${m[1]}. ${m[2]}</dd><dd class="dim">Avoid: ${m[3].toLowerCase().replace('acp', 'ACP')}</dd>`).join('')}</dl>`,
-    cost: () => `<h2>Rough cost</h2><p class="total" id="tot"></p><p class="dim" id="totNote"></p><div id="bars"></div><div class="cost">${[['rate', 'Building rate, ₹ per sq ft'], ['kitchen', 'Kitchen and wardrobes, ₹'], ['solar', 'Solar, 8 kW with frame, ₹'], ['site', 'Boundary, gate, borewell, paving, ₹'], ['fees', 'Architect, engineer, approvals, %'], ['years', 'Years until you build'], ['infl', 'Price rise per year, %']].map(c => `<label for="c-${c[0]}">${c[1]}<input id="c-${c[0]}" data-c="${c[0]}" type="number" min="0" inputmode="decimal" value="${costs[c[0]]}"></label>`).join('')}</div><p class="dim" style="margin-top:14px">Every figure is a starting assumption to replace with real quotes. Published 2026 rates for standard finish in the region run from about ₹1,500 to ₹2,800 per sq ft. Land, loose furniture and GST on contracts are not included.</p>`,
+    cost: () => `<h2>Rough cost</h2><p class="total" id="tot"></p><p class="dim" id="totNote"></p><div id="bars"></div><div class="cost">${[['rate', 'Building rate, ₹ per sq ft'], ['kitchen', 'Kitchen and wardrobes, ₹'], ['solar', 'Solar, 8 kW with frame, ₹'], ['roof', 'Terrace sheets, frame and blinds, ₹'], ['site', 'Boundary, gate, borewell, paving, ₹'], ['fees', 'Architect, engineer, approvals, %'], ['years', 'Years until you build'], ['infl', 'Price rise per year, %']].map(c => `<label for="c-${c[0]}">${c[1]}<input id="c-${c[0]}" data-c="${c[0]}" type="number" min="0" inputmode="decimal" value="${costs[c[0]]}"></label>`).join('')}</div><p class="dim" style="margin-top:14px">Every figure is a starting assumption to replace with real quotes. Published 2026 rates for standard finish in the region run from about ₹1,500 to ₹2,800 per sq ft. Land, loose furniture and GST on contracts are not included.</p>`,
     open: () => `<h2>Settle these before drawings</h2><p>The model is a concept. These are the points most likely to change it.</p><dl>${HOUSE.decisions.map(d => `<dt>${d[0]}</dt><dd>${d[1]}</dd>`).join('')}</dl>`
   };
   const lakh = n => n >= 1e7 ? `₹${(n / 1e7).toFixed(2)} crore` : `₹${(n / 1e5).toFixed(1)} lakh`;
   function drawCost() {
-    const b = built() * costs.rate, rows = [['Building', b], ['Kitchen and wardrobes', costs.kitchen], ['Solar', costs.solar], ['Site works', costs.site], ['Fees', b * costs.fees / 100]], now = rows.reduce((s, r) => s + r[1], 0), top = Math.max(...rows.map(r => r[1]), 1);
+    const b = built() * costs.rate, rows = [['Building', b], ['Kitchen and wardrobes', costs.kitchen], ['Solar', costs.solar], ['Terrace roof', costs.roof], ['Site works', costs.site], ['Fees', b * costs.fees / 100]], now = rows.reduce((s, r) => s + r[1], 0), top = Math.max(...rows.map(r => r[1]), 1);
     $('tot').textContent = lakh(now); $('totNote').textContent = `At today’s prices for ${built().toLocaleString('en-IN')} sq ft. In ${costs.years} years: about ${lakh(now * (1 + costs.infl / 100) ** costs.years)}.`;
     $('bars').innerHTML = rows.map(r => `<div class="bar"><span>${r[0]}</span><span>${lakh(r[1])}</span><i style="width:${r[1] / top * 100}%"></i></div>`).join('');
   }

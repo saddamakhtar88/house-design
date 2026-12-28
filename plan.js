@@ -12,7 +12,7 @@ const PLAN = (() => {
     ? { x: a0, y: w.y1 - t / 2 + off, w: a1 - a0, d: t } : { x: w.x1 - t / 2 + off, y: a0, w: t, d: a1 - a0 };
 
   function svg(f) {
-    const { W, D, PLOT, YARD, FY, DUCT, SKY, STAIR: S } = HOUSE, g = f.id === 'ground', roof = f.id === 'terrace';
+    const { W, D, PLOT, YARD, FY, DUCT, STAIR: S } = HOUSE, g = f.id === 'ground', roof = f.id === 'terrace';
     const x0 = g ? PLOT.x0 - 4.5 : -5, x1 = g ? PLOT.x1 + 1.5 : W + 1.5, y0 = g ? PLOT.y0 - 4.5 : FY - 5, y1 = g ? PLOT.y1 + 1 : D + 1;
     const X = x => (x - x0).toFixed(2), Y = y => (y1 - y).toFixed(2);
     const R = (r, a) => `<rect x="${X(r.x)}" y="${Y(r.y + r.d)}" width="${r.w.toFixed(2)}" height="${r.d.toFixed(2)}" ${a}/>`;
@@ -31,11 +31,10 @@ const PLAN = (() => {
     o += R({ x: S.x0, y: S.y0, w: sx - S.x0, d: (g ? S.yL : S.y1) - S.y0 }, 'fill="#fff" stroke="#777" stroke-width=".06"');
     for (let i = 0; i <= 8; i++) o += L(S.x0, S.y0 + i * run, sx, S.y0 + i * run);
     o += L(S.mid, S.y0, S.mid, S.yL, '#555', .15) + T(22.9, 15.3, roof ? '' : 'up', .75) + (g ? '' : T(27.2, 15.3, 'down', .75));
-    if (f.z >= HOUSE.FF * 2) o += R(SKY, `fill="${roof ? '#eef3f8' : 'none'}" stroke="#2b4f8f" stroke-width=".1" ${roof ? '' : 'stroke-dasharray=".4 .3"'}`) + T(SKY.x + SKY.w / 2, SKY.y + (roof ? 2.2 : -.35), 'rooflight', .7, 'fill="#2b4f8f"');
-    o += R(DUCT, `fill="#dfe6ee" stroke="${roof ? '#16181a' : 'none'}" stroke-width=".3"`) + T(DUCT.x + DUCT.w / 2, DUCT.y + 1, 'duct', .6, 'fill="#2b4f8f"');
+    o += R(DUCT, `fill="#dfe6ee" stroke="none"`) + T(DUCT.x + DUCT.w / 2, DUCT.y + 1, 'duct', .6, 'fill="#2b4f8f"');
     // furniture footprints
     f.items.forEach(([k, x, y, w, d]) => { if (k !== 'solar') o += R({ x, y, w, d }, `fill="${k === 'rug' ? 'none' : '#fff'}" stroke="#9a9ea1" stroke-width=".07" ${k === 'round' ? 'rx="1.5"' : k === 'tank' ? 'rx="1.9"' : k === 'plant' ? 'rx=".7"' : ''}`); });
-    f.items.filter(i => i[0] === 'solar').forEach(i => { o += R({ x: i[1], y: i[2], w: i[3], d: i[4] }, 'fill="none" stroke="#2b4f8f" stroke-width=".14" stroke-dasharray=".6 .4"') + R({ x: i[1], y: i[2] + 7.34, w: i[3], d: 2 }, 'fill="none" stroke="#2b4f8f" stroke-width=".08" stroke-dasharray=".3 .3"') + T(14, i[2] + 8, 'cleaning walkway above', .72, 'fill="#2b4f8f"') + T(14, i[2] + .5, 'solar roof above', .72, 'fill="#2b4f8f"'); });
+    f.items.filter(i => i[0] === 'solar').forEach(i => { o += R({ x: i[1], y: i[2], w: i[3], d: i[4] }, 'fill="none" stroke="#2b4f8f" stroke-width=".14" stroke-dasharray=".6 .4"') + R({ x: i[1], y: i[2] + 7.34, w: i[3], d: 2 }, 'fill="none" stroke="#2b4f8f" stroke-width=".08" stroke-dasharray=".3 .3"') + T(12, i[2] + 8.1, 'cleaning walkway above', .72, 'fill="#2b4f8f"') + T(14, i[2] + 3, 'solar roof above', .72, 'fill="#2b4f8f"') + T(14, i[2] + i[4] + .6, 'insulated sheet roof above, down to the back', .72, 'fill="#2b4f8f"'); });
     // walls and openings
     f.walls.forEach(w => {
       o += R(strip(w, start(w), end(w)), 'fill="#16181a"');

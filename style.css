@@ -80,7 +80,7 @@ svg.plan{width:100%;height:auto;display:block}
 @media(max-width:700px),(max-height:500px){
   .small{display:block}.num{display:inline}
   header{right:auto;max-width:none;padding:8px 14px}h1{font-size:18px}header p{display:none}
-  #floors{right:0;display:grid;grid-template-columns:repeat(6,auto);direction:rtl}
+  #floors{right:0;display:grid;grid-auto-flow:column;grid-auto-columns:auto;direction:rtl}
   #floors button{direction:ltr;border:0;padding:6px 4px;min-height:52px;text-align:center;font-size:14px}
   #floors i{display:none}#floors .walk{order:-1}
   #sunBtn{display:block;position:absolute;right:0;top:0;min-height:44px;padding:6px 16px;border:0;background:var(--glass)}
