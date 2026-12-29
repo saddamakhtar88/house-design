@@ -254,7 +254,7 @@ const HOUSE = (() => {
     ["Plot size and shape","I assumed 30 × 60 ft, with every floor across the full width and up to the front, and a 6 ft paved strip behind. The real plot changes everything else."],
     ['Which way the road faces', 'Use the sun controls to test it. A west-facing front needs much deeper shade.'],
     ['Local approval', 'Setbacks, height and parking rules depend on plot size, road width and the local authority. Get the current rule sheet before drawings start.'],
-    ['Earthquake zone', 'I could not confirm the zone for Mau. The neighbouring districts I found are listed in zones III and IV. The structural engineer must confirm it against the current IS 1893.'],
+    ['Earthquake zone', 'I could not confirm the zone for this town. Neighbouring districts are listed in zones III and IV. The structural engineer must confirm it against the current IS 1893.'],
     ["Soil test and flood level","Do both before fixing the foundation. The floor sits only 9 inches above the road, so that cars can roll in. If the street floods higher than that, raise it: every 3 inches more needs about 2 ft more ramp."],
     ["Lift","Your home is now two flights up. This layout does not hold space for a lift yet. The best place is beside the stair, behind the landing, about 5 × 5 ft on each floor. Decide early."],
     ["Columns and beams","Column positions are indicative. Two columns stand between the parking lane and the hall, and the beams over the hall span about 18 ft, which makes them deep. The walls upstairs need beams below them. The terrace roof posts must stand on real columns, not on the slab."],
