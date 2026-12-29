@@ -98,3 +98,9 @@ svg.plan{width:100%;height:auto;display:block}
   #stage,aside{display:none}#print{display:block}
   #print section{break-after:page}#print svg{height:235mm;width:auto;max-width:100%}
 }
+
+#cars{display:flex;gap:6px;margin-top:10px}
+#cars[hidden]{display:none}
+#cars button{font:inherit;font-size:14px;padding:8px 12px;border:1px solid #b9bdc0;background:#fff;color:#16181a;cursor:pointer}
+#cars button[aria-pressed=true]{background:#16181a;border-color:#16181a;color:#fff}
+@media (max-width:700px),(max-height:500px){#cars{margin-top:6px}#cars button{padding:10px 12px;pointer-events:auto}}

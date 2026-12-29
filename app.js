@@ -76,12 +76,15 @@
   function setLevel(l, move = true) {
     if (walk) leave(); level = l; MODEL.show(l); lampHeight(Math.max(l, 0)); renderer.shadowMap.needsUpdate = true;
     const far = Math.max(1, 1.25 / cam.aspect), near = compact.matches ? Math.max(1.06, .93 / cam.aspect) : far;
-    if (move) l < 0 ? goTo(new T.Vector3(42, 30, 92).multiplyScalar(far), new T.Vector3(0, 14, 7)) : goTo(new T.Vector3(10 * near, floors[l].z + 62 * near, 7 + 36 * near), new T.Vector3(0, floors[l].z, compact.matches ? 9 : 8));
-    $('blurb').textContent = l < 0 ? `${built().toLocaleString('en-IN')} sq ft including the porch, plus a covered terrace for events. Drag to turn, scroll or pinch to zoom.` : floors[l].blurb;
-    drawNav(); drawLabels(); if (tab === 'rooms' || tab === 'plans') drawPanel();
+    if (move) l < 0 ? goTo(new T.Vector3(48, 36, 104).multiplyScalar(far), new T.Vector3(0, 18, 7)) : goTo(new T.Vector3(10 * near, floors[l].z + 62 * near, 7 + 36 * near), new T.Vector3(0, floors[l].z, compact.matches ? 9 : 8));
+    $('blurb').textContent = l < 0 ? `${built().toLocaleString('en-IN')} sq ft on three floors, with parking inside, plus a fully shaded terrace. Drag to turn, scroll or pinch to zoom.` : floors[l].blurb;
+    $('cars').hidden = l !== 0; drawNav(); drawLabels(); if (tab === 'rooms' || tab === 'plans') drawPanel();
     history.replaceState(null, '', '#' + views[l + 1].id); redraw();
   }
-  const built = () => Math.round((W * (D - HOUSE.FY) * 2 + 9.5 * 16.05 + 8.03 * 9.63) / 10) * 10; // two floors, stair room and terrace toilets
+  const built = () => Math.round((W * (D - HOUSE.FY) * 3 + 9.5 * 16.4 + 8.03 * 9.63) / 10) * 10; // three floors, stair room and terrace toilets
+  let cars = 2;
+  function setCars(n) { cars = n; MODEL.cars(n); $('cars').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === n)); renderer.shadowMap.needsUpdate = true; if (tab === 'plans') drawPanel(); redraw(); }
+  $('cars').addEventListener('click', e => { if (e.target.dataset.n) setCars(+e.target.dataset.n); });
   const lampHeight = l => lamps.forEach(p => { p.position.y = floors[l].z + 7.6; });
   function drawNav() {
     $('floors').innerHTML = views.map((_, i) => i).reverse().map(i => `<button data-l="${i - 1}" aria-pressed="${level === i - 1}">${i ? views[i].name : 'Whole <i>house</i>'}</button>`).join('') + '<button class="walk">Walk <i>inside</i></button>';
@@ -130,7 +133,7 @@
   const inStair = (x, y) => x > S.x0 && x < S.x1 && y > S.y0 && y < S.y1;
   function height(w) {
     if (w.base !== null) { const t = Math.min(1, (w.y - S.y0) / (S.yL - S.y0)) * FF / 2; return w.base * FF + (w.y >= S.yL ? FF / 2 : w.x < S.mid ? t : FF - t); }
-    return w.f ? w.f * FF : w.y > 10 && w.y < 38 && w.x > 0 && w.x < W ? 0 : w.y > 9.4 && w.y < 10 && w.x > 19.5 && w.x < W ? -.5 : -1;
+    const g = HOUSE.GL, L = HOUSE.LANE, y0 = HOUSE.PLOT.y0; if (w.f) return w.f * FF; if (w.x < L.x1 - .5 && w.y < L.ramp) return g * Math.min(1, (L.ramp - w.y) / (L.ramp - y0)); return w.y > HOUSE.FY && w.y < D ? 0 : w.y > y0 && w.y < D + 1.4 ? g / 2 : g;
   }
   function tryMove(w, nx, ny) {
     const was = w.base !== null, now = inStair(nx, ny) && !(w.f === 0 && !was && nx > S.mid); // under the stair there is a room
@@ -156,7 +159,7 @@
     const h = height(w) + EYE; w.eye = w.eye === null ? h : w.eye + (h - w.eye) * Math.min(1, dt * 12); if (Math.abs(h - w.eye) > .01) redraw();
     lampHeight(w.f); cam.position.set(wx(w.x), w.eye, wz(w.y)); cam.rotation.set(w.pitch, -w.yaw, 0, 'YXZ');
     const F = floors[w.f], room = F.rooms.find(r => (r.parts || [[r.x, r.y, r.w, r.d]]).some(p => w.x >= p[0] && w.x <= p[0] + p[2] && w.y >= p[1] && w.y <= p[1] + p[3]));
-    const t = w.base !== null ? 'Stair' : `${room ? room.n : !w.f && (w.y < 0 || w.y > D || w.x < 0 || w.x > W) ? 'Outside' : 'Landing'}, ${F.name.toLowerCase()}`; if ($('where').textContent !== t) $('where').textContent = t;
+    const t = w.base !== null ? 'Stair' : `${room ? room.n : !w.f && (w.y < HOUSE.FY || w.y > D || w.x < 0 || w.x > W) ? 'Outside' : 'Landing'}, ${F.name.toLowerCase()}`; if ($('where').textContent !== t) $('where').textContent = t;
   }
   addEventListener('keydown', e => { if (!walk || /INPUT|SELECT/.test(e.target.tagName)) return; if (e.code === 'Escape') return $('exit').click(); if (/^(Key[WASD]|Arrow)/.test(e.code)) { keys.add(e.code); e.preventDefault(); redraw(); } });
   addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
@@ -176,10 +179,10 @@
   const pf = () => Math.max(level, 0);
   const panels = {
     rooms: () => `<h2>Rooms</h2><p class="dim">Clear sizes between walls. Pick a room to stand in it.</p><p class="small">${level < 0 ? '' : floors[level].blurb}</p>` + floors.map((f, i) => level >= 0 && level !== i ? '' : `<h3>${f.name}</h3>` + f.rooms.map((r, j) => `<button class="room" data-r="${i},${j}"><b><i class="num">${j + 1}. </i>${r.n}</b><span>${Math.round(PLAN.area(r))} sq ft</span><small>${r.parts ? 'Open plan' : PLAN.size(r)}, ${m2(PLAN.area(r))} m². ${r.note}</small></button>`).join('')).join(''),
-    plans: () => `<h2>${floors[pf()].name} plan</h2><div class="pick">${floors.map((f, i) => `<button data-p="${i}" aria-pressed="${pf() === i}">${f.short}</button>`).join('')}</div><button class="act small" data-zoom>Enlarge plan</button><div class="planbox">${PLAN.svg(floors[pf()])}</div><p class="dim">Red arcs show which way doors swing. Outer walls 9 inches, inner walls 4½ inches, floor to floor 10′ 6″. For discussion with your architect, not for construction.</p><button class="act" data-print>Print all plans</button>`,
+    plans: () => `<h2>${floors[pf()].name} plan</h2><div class="pick">${floors.map((f, i) => `<button data-p="${i}" aria-pressed="${pf() === i}">${f.short}</button>`).join('')}</div><button class="act small" data-zoom>Enlarge plan</button><div class="planbox">${PLAN.svg(floors[pf()], cars)}</div><p class="dim">Red arcs show which way doors swing. Outer walls 9 inches, inner walls 4½ inches, floor to floor 10′ 6″. For discussion with your architect, not for construction.</p><button class="act" data-print>Print all plans</button>`,
     ideas: () => `<h2>Making it compact</h2><p>These choices shrink the fixed parts, so more of the floor stays free.</p><dl>${HOUSE.ideas.map(d => `<dt>${d[0]}</dt><dd>${d[1]}</dd><dd class="dim">${d[2]} floor</dd>`).join('')}</dl><h2 style="margin-top:28px">Keeping the solar panels clean</h2><p>Sixteen 550 W panels, 8.8 kW, about 440 sq ft.</p><dl>${HOUSE.solar.map(d => `<dt>${d[0]}</dt><dd>${d[1]}</dd>`).join('')}</dl><h2 style="margin-top:28px">Not done yet, worth considering</h2><dl>${HOUSE.later.map(d => `<dt>${d[0]}</dt><dd>${d[1]}</dd>`).join('')}</dl>`,
     build: () => `<h2>Outside colour</h2><p class="dim">Try it on the house. The mid tones hide dust best.</p><div class="pick">${Object.keys(PAINT).map(k => `<button data-paint="${k}" aria-pressed="${paint === k}"><i style="background:${PAINT[k]}"></i>${k}</button>`).join('')}</div><h2>Keeping the dust off</h2><dl>${HOUSE.dust.map(d => `<dt>${d[0]}</dt><dd>${d[1]}</dd>`).join('')}</dl><h2 style="margin-top:28px">One small set of materials</h2><p>The Swiss look comes mostly from restraint: few materials, straight lines, storage behind flat doors. These should all be easy to buy and service in Varanasi or Lucknow.</p><dl>${HOUSE.materials.map(m => `<dt>${m[0]}</dt><dd>${m[1]}. ${m[2]}</dd><dd class="dim">Avoid: ${m[3].toLowerCase().replace('acp', 'ACP')}</dd>`).join('')}</dl>`,
-    cost: () => `<h2>Rough cost</h2><p class="total" id="tot"></p><p class="dim" id="totNote"></p><div id="bars"></div><div class="cost">${[['rate', 'Building rate, ₹ per sq ft'], ['kitchen', 'Kitchen and wardrobes, ₹'], ['solar', 'Solar, 8 kW with frame, ₹'], ['roof', 'Terrace sheets, frame and blinds, ₹'], ['site', 'Boundary, gate, borewell, paving, ₹'], ['fees', 'Architect, engineer, approvals, %'], ['years', 'Years until you build'], ['infl', 'Price rise per year, %']].map(c => `<label for="c-${c[0]}">${c[1]}<input id="c-${c[0]}" data-c="${c[0]}" type="number" min="0" inputmode="decimal" value="${costs[c[0]]}"></label>`).join('')}</div><p class="dim" style="margin-top:14px">Every figure is a starting assumption to replace with real quotes. Published 2026 rates for standard finish in the region run from about ₹1,500 to ₹2,800 per sq ft. Land, loose furniture and GST on contracts are not included.</p>`,
+    cost: () => `<h2>Rough cost</h2><p class="total" id="tot"></p><p class="dim" id="totNote"></p><div id="bars"></div><div class="cost">${[['rate', 'Building rate, ₹ per sq ft'], ['kitchen', 'Kitchen and wardrobes, ₹'], ['solar', 'Solar, 8 kW with frame, ₹'], ['roof', 'Terrace sheets, frame and blinds, ₹'], ['site', 'Back wall, gate, borewell, paving, ₹'], ['fees', 'Architect, engineer, approvals, %'], ['years', 'Years until you build'], ['infl', 'Price rise per year, %']].map(c => `<label for="c-${c[0]}">${c[1]}<input id="c-${c[0]}" data-c="${c[0]}" type="number" min="0" inputmode="decimal" value="${costs[c[0]]}"></label>`).join('')}</div><p class="dim" style="margin-top:14px">Every figure is a starting assumption to replace with real quotes. Published 2026 rates for standard finish in the region run from about ₹1,500 to ₹2,800 per sq ft. Land, loose furniture and GST on contracts are not included.</p>`,
     open: () => `<h2>Settle these before drawings</h2><p>The model is a concept. These are the points most likely to change it.</p><dl>${HOUSE.decisions.map(d => `<dt>${d[0]}</dt><dd>${d[1]}</dd>`).join('')}</dl>`
   };
   const lakh = n => n >= 1e7 ? `₹${(n / 1e7).toFixed(2)} crore` : `₹${(n / 1e5).toFixed(1)} lakh`;
@@ -196,7 +199,7 @@
     if (b.dataset.p) setLevel(+b.dataset.p);
     if (b.dataset.paint) { paint = b.dataset.paint; store.set('paint', paint); MODEL.M.out.color.set(PAINT[paint]); $('panel').querySelectorAll('[data-paint]').forEach(q => q.setAttribute('aria-pressed', q === b)); redraw(); }
     if ('zoom' in b.dataset) { const on = $('panel').querySelector('.planbox').classList.toggle('big'); b.textContent = on ? 'Fit plan to screen' : 'Enlarge plan'; }
-    if ('print' in b.dataset) { $('print').innerHTML = floors.map(f => `<section><h2>${f.name}</h2>${PLAN.svg(f)}</section>`).join(''); print(); }
+    if ('print' in b.dataset) { $('print').innerHTML = floors.map(f => `<section><h2>${f.name}</h2>${PLAN.svg(f, cars)}</section>`).join(''); print(); }
   });
   $('panel').addEventListener('input', e => { const c = e.target.dataset.c; if (c) { costs[c] = Math.max(0, +e.target.value || 0); store.set('costs', costs); drawCost(); } });
 
@@ -212,7 +215,7 @@
   }
   const fromHash = () => Math.max(0, views.findIndex(x => '#' + x.id === location.hash)) - 1;
   addEventListener('hashchange', () => setLevel(fromHash()));
-  cam.position.set(60, 40, 110); setSun(); setLevel(fromHash()); drawPanel(); requestAnimationFrame(frame);
+  cam.position.set(60, 40, 110); setSun(); setLevel(fromHash()); setCars(2); drawPanel(); requestAnimationFrame(frame);
   T.DefaultLoadingManager.onLoad = () => redraw(4);
   MODEL.ready.then(() => { $('wait').remove(); renderer.shadowMap.needsUpdate = true; redraw(6); }, () => { $('wait').textContent = 'Some furniture could not be loaded.'; });
   window.APP = { measure() { const g = renderer.getContext(), px = new Uint8Array(4), out = {}; for (const [n, f] of [['high', () => composer.render()], ['fast', () => renderer.render(scene, cam)]]) { f(); f(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); const t = performance.now(); for (let i = 0; i < 10; i++) { f(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); } out[n + ' ms'] = Math.round((performance.now() - t) / 10); } return out; }, cam, orbit, enter, tryMove, setLevel, renderer, get walk() { return walk; } };

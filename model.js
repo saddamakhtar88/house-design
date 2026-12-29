@@ -1,6 +1,6 @@
 /* Builds the 3D house from house.js. World: X right, Y up, Z towards the road. 1 unit = 1 foot. */
 const MODEL = (() => {
-  const E = .75, { W, D, FF, PLOT, YARD, FY, DUCT: SH, STAIR: S, floors } = HOUSE, T = THREE;
+  const E = .75, { W, D, FF, PLOT, GL, LANE, COLS, FY, DUCT: SH, STAIR: S, floors } = HOUSE, T = THREE;
   const wx = x => x - W / 2, wz = y => D / 2 - y;
 
   /* ---------- materials, with textures drawn in code so nothing has to be downloaded ---------- */
@@ -77,7 +77,7 @@ const MODEL = (() => {
       const r = PLAN.strip(w, a0, a1, t, off); box(mat, r.x, r.y, z + z0, r.w, r.d, z1 - z0);
       if (cut && z1 === H && mat === m) box('cut', r.x, r.y, z + H, r.w, r.d, .04);
     };
-    const inward = PLAN.horiz(w) ? (w.y1 < D / 2 ? 1 : -1) : (w.x1 < W / 2 ? 1 : -1);
+    const inward = PLAN.horiz(w) ? (w.y1 < D / 2 ? 1 : -1) * (w.flip ? -1 : 1) : (w.x1 < W / 2 ? 1 : -1);
     const fill = (a0, a1, z0, z1) => { put(m, a0, a1, z0, z1); if (ext) put('wall', Math.max(a0, s + .1), Math.min(a1, e - .1), z0, z1, .03, inward * w.t / 2); if (w.skin) put('out', a0, a1, z0, z1, .03, -w.t / 2); }; // room side painted, outdoor side weatherproof
     let a = s;
     [...w.ops].sort((p, q) => p.c - q.c).forEach(o => {
@@ -94,8 +94,8 @@ const MODEL = (() => {
         return;
       }
       if (o.k === 'steel') { // solid folding steel doors, shown locked, with a barred light strip above
-        const T1 = 7.5, p = o.w / 4; put('dark', o0, o1, T1, T1 + .15, .3); put('dark', o0, o1, o.h - .15, o.h, .3); [o0, o1 - .15].forEach(q => put('dark', q, q + .15, 0, o.h, .3));
-        for (let i = 0; i < 4; i++) { const a0 = o0 + i * p + .03, a1 = o0 + (i + 1) * p - .03; put('door', a0, a1, .05, T1, .14); [[.3, 3.3], [3.7, 7.1]].forEach(q => put('door', a0 + .3, a1 - .3, q[0], q[1], .2)); }
+        const T1 = 7.5, p = o.w / 4; put('dark', o0, o1, T1, T1 + .15, .3); put('dark', o0, o1, o.h - .15, o.h, .3); [o0, o1 - .15].forEach(q => put('dark', q, q + .15, -(o.drop || 0), o.h, .3));
+        for (let i = 0; i < 4; i++) { const a0 = o0 + i * p + .03, a1 = o0 + (i + 1) * p - .03; put('door', a0, a1, .05 - (o.drop || 0), T1, .14); [[.3, 3.3], [3.7, 7.1]].forEach(q => put('door', a0 + .3, a1 - .3, q[0], q[1], .2)); }
         put('steel', o.c - .3, o.c - .2, 3.1, 4.3, .4); put('steel', o.c + .2, o.c + .3, 3.1, 4.3, .4);
         put('glass', o0, o1, T1 + .15, o.h - .15, .07); for (let q = o0 + .4; q < o1; q += .4) put('dark', q, q + .06, T1, o.h, .08, -w.t / 2 + .05); return;
       }
@@ -124,6 +124,7 @@ const MODEL = (() => {
     if (!cut || H < 5) { let k = s; const face = !ext ? 0 : (PLAN.horiz(w) ? w.y1 < D / 2 : w.x1 < W / 2) ? 1 : -1, sk = (p, q) => put('skirt', p, q, 0, .32, ext ? .06 : w.t + .07, face * (w.t / 2 + .02)); [...w.ops].sort((p, q) => p.c - q.c).forEach(o => { if (o.s) return; sk(k, o.c - o.w / 2); k = o.c + o.w / 2; }); sk(k, e); }
   }
 
+  const TOP = floors.length - 1; // the terrace
   const placed = []; // photographed models, put in place once they are decoded
   /* ---------- furniture: drawn facing +ly inside its own box, then turned ---------- */
   function item([k, x, y, w, d, dir], z) {
@@ -168,17 +169,17 @@ plant() { model('plant', w * 1.45); },
         const T8 = .14, a = Math.atan(T8), F0 = 10, up = ly => F0 + ly * T8, row = 3.67, walk = 2, W3 = LW / 4;
         const slope = (m, lx, l0, l1, t, h, dz) => solid(m, new T.BoxGeometry(t, h, (l1 - l0) / Math.cos(a)).rotateX(a), x + lx, y + (l0 + l1) / 2, z + up((l0 + l1) / 2) + dz);
         const post = (lx, ly, z0 = 0) => { b('dark', lx - .16, ly - .16, z0, .32, .32, up(ly) - .3 - z0); b('dark', lx - .4, ly - .4, z0, .8, .8, .08); };
-        [[.25, .85, 3.5], [LW / 2, .85, 3.5], [LW - .25, .85, 3.5], [.25, LD - .3, 3.5], [LW / 2, LD - .3, 0], [LW - .25, LD - .3, 3.5]].forEach(p => post(...p)); // only one post stands in the event space
+        [[.25, .85, 3.5], [LW / 2, .85, 3.5], [LW - .25, .85, 8.9], [.25, LD - .3, 3.5], [LW / 2, LD - .3, 0], [LW - .25, LD - .3, 8.9]].forEach(p => post(...p)); // only one post stands in the event space
         [.85, 8.34, LD - .3].forEach(q => b('dark', 0, q - .15, up(q) - .55, LW, .3, .32)); [.25, W3, W3 * 2, W3 * 3, LW - .25].forEach(q => slope('steel', q, 0, LD, .2, .28, -.1));
         [0, 1, 2, 3].forEach(j => { const ly = (j + .5) * row + (j > 1 ? walk : 0); for (let i = 0; i < 4; i++) { solid('steel', new T.BoxGeometry(W3 - .06, .13, row - .05).rotateX(a), x + (i + .5) * W3, y + ly, z + up(ly) + .12); solid('panel', new T.BoxGeometry(W3 - .18, .02, row - .17).rotateX(a), x + (i + .5) * W3, y + ly, z + up(ly) + .2); } });
-        slope('sheet', 13.6, 2 * row - .15, 2 * row + walk + .15, 27.2, .06, -.3); // sheet below the walkway keeps the rain out
+        slope('sheet', 16.4, 2 * row - .15, 2 * row + walk + .15, 27.2, .06, -.3); // sheet below the walkway keeps the rain out
         const w0 = 2 * row, zw = up(w0 + 1) - .06; // walkway grating with a hatch for the ladder
-        [[0, 27.2], [29, LW]].forEach(([p, q]) => { for (let k = 0; k < 9; k++) b('steel', p, w0 + .08 + k * .22, zw, q - p, .06, .12); for (let k = p; k < q; k += .8) b('steel', k, w0 + .06, zw - .02, .06, 1.88, .1); });
+        [[0, 1], [2.8, LW]].forEach(([p, q]) => { for (let k = 0; k < 9; k++) b('steel', p, w0 + .08 + k * .22, zw, q - p, .06, .12); for (let k = p; k < q; k += .8) b('steel', k, w0 + .06, zw - .02, .06, 1.88, .1); });
         [0, LW - .1].forEach(q => { [w0 + .05, w0 + walk - .15].forEach(r => b('dark', q, r, zw, .1, .1, 3.3)); b('dark', q, w0, zw + 3.25, .1, walk, .1); b('dark', q, w0, zw + 1.7, .1, walk, .07); });
         for (let k = 0; k <= 4; k++) b('dark', .05 + k * (LW - .2) / 4, w0 + walk - .1, zw, .08, .08, .9); b('steel', 0, w0 + walk - .08, zw + .86, LW, .04, .04); // safety line
-        [w0 + .25, w0 + 1.6].forEach(r => b('dark', 27.9, r, 0, .12, .12, zw + 3)); for (let k = 1; k < 11; k++) b('steel', 27.92, w0 + .25, k, .08, 1.4, .08); // ladder
+        [w0 + .25, w0 + 1.6].forEach(r => b('dark', 1.7, r, 0, .12, .12, zw + 3)); for (let k = 1; k < 11; k++) b('steel', 1.72, w0 + .25, k, .08, 1.4, .08); // ladder
         [w0 - .1, LD - .1].forEach(ly => { b('steel', 0, ly, up(ly) + .34, LW, .09, .09); for (let k = .9; k < LW; k += 1.9) b('dark', k, ly - .08, up(ly) + .3, .1, .16, .1); }); b('steel', LW - .1, w0, zw + .2, .09, LD - w0, .09); // rinse pipe and nozzles
-        b('steel', 0, -.42, up(0) - .2, LW, .42, .08); b('steel', 0, -.46, up(0) - .2, LW, .05, .36); b('steel', .1, -.3, -2 * FF - 1, .24, .24, up(0) - .2 + 2 * FF + 1); // gutter and downpipe
+        b('steel', 0, -.42, up(0) - .2, LW, .42, .08); b('steel', 0, -.46, up(0) - .2, LW, .05, .36); b('steel', .1, -.3, -TOP * FF - .7, .24, .24, up(0) - .2 + TOP * FF + .7); // gutter and downpipe
       },
       tank() { b('band', 0, 0, 0, LW, LD, 1.2); cyl('dark', x + w / 2, y + d / 2, z + 1.2, 1.8, 4); cyl('dark', x + w / 2, y + d / 2, z + 5.2, 1.8, .4, .7); [2, 3, 4].forEach(q => cyl('dark', x + w / 2, y + d / 2, z + q, 1.86, .12)); b('steel', LW / 2 + 1.3, 0, 0, .12, .12, 3); },
       car() { model('car', 13.8); },
@@ -198,70 +199,73 @@ plant() { model('plant', w * 1.45); },
   }
 
   /* ---------- the house ---------- */
-  const CUT = 4.6, TOP = floors.length - 1; // TOP is the terrace
+  const CUT = 4.6;
   floors.forEach((f, i) => {
     const z = f.z, H = f.wallH || FF - .5;
     layer('base' + i);
-    if (!i) { box('band', 0, 10.45, -1.5, W, D - 10.45, 1.46); box('paver', 0, FY, -1.5, W, 10.45 - FY, .5); box('band', 19.5, 9.4, -1, 9.75, 1.05, .5); [[0, 0], [14.5, 0], [29, 0], [0, FY], [14.5, FY], [29, FY]].forEach(p => box('out', p[0], p[1], -1, 1, 1, FF + .5)); box('band', 13.4, 38, -1.5, 4, 1.4, .75); }
-    else { [[0, FY, W, S.y0 - FY], [0, S.y0, S.x0, SH.y - S.y0], [0, SH.y, SH.x, SH.d], [SH.x + SH.w, SH.y, S.x0 - SH.x - SH.w, SH.d], [0, SH.y + SH.d, S.x0, S.y1 - SH.y - SH.d], [S.x1, S.y0, W - S.x1, S.y1 - S.y0], [0, S.y1, W, D - S.y1]].forEach(r => box('slab', r[0], r[1], z - .5, r[2], r[3], .5)); }
+    if (!i) {
+      const lx = LANE.x1, ry = LANE.ramp; box('band', 0, ry, -1.5, W, D - ry, 1.46); box('band', lx - .5, FY, -1.5, W - lx + .5, ry - FY, 1.46); box('band', 0, FY, -1.5, E, ry - FY, 1.5); // floor plinth
+      box('paver', E, ry, -.04, lx - E, LANE.y1 - ry, .05); // the lane, then its ramp down to the road
+      const run = ry - PLOT.y0, sl = Math.atan(-GL / run); solid('paver', new T.BoxGeometry(lx - 1.3, .3, run / Math.cos(sl)).rotateX(sl), (E + lx - .55) / 2, (ry + PLOT.y0) / 2, GL / 2 - .14);
+      box('dark', lx - .05, ry, 0, .35, LANE.y1 - ry, .02); // flush drain channel
+      COLS.forEach(p => box('wall', p[0] - .5, p[1] - .5, 0, 1, 1, CUT));
+      box('band', lx + .3, PLOT.y0, -1.5, W - lx - .3, FY - PLOT.y0, 1.12); box('band', 13.4, D, -1.5, 4, 1.4, 1.12); // steps
+    }
+    else { [[0, FY, W, S.y0 - FY], [0, S.y0, S.x0, S.y1 - S.y0], [S.x1, S.y0, W - S.x1, S.y1 - S.y0], [0, S.y1, W, SH.y - S.y1], [0, SH.y, SH.x, SH.d], [SH.x + SH.w, SH.y, W - SH.x - SH.w, SH.d], [0, SH.y + SH.d, W, D - SH.y - SH.d]].forEach(r => box('slab', r[0], r[1], z - .5, r[2], r[3], .5)); }
     f.rooms.forEach(r => { if (!i && r.open || r.f === 'shaft') return; (r.parts || [[r.x, r.y, r.w, r.d]]).forEach(p => box(r.f, p[0], p[1], z - .04, p[2], p[3], .05)); });
-    if (i === TOP) { box('roof', 0, FY, z - .04, W, 14.9 - FY, .045); box('roof', 0, 25.9, z - .04, 22, .7, .045); } else box('tile', 14.4, 11.95, z - .04, 6.5, 14, .045);
+    if (i === TOP) { box('roof', 0, FY, z - .04, 20.6, D - FY, .045); box('roof', 20.6, 1.9, z - .04, 9.4, D - 1.9, .045); } else { const x = i ? .7 : LANE.x1; box('tile', x, FY + .1, z - .04, 20.8 - x, 15.9, .045); box('tile', x, 1.1, z - .04, 29.3 - x, 15, .045); box('tile', .7, 16.1, z - .04, 28.6, 21.2, .045); }
     if (i) box('stone', S.x0, S.y0 - .1, z - .5, S.x1 - S.x0, .1, .52);
-    f.items.forEach(it => { if (it[0] === 'solar') layer('top'); item(it, !i && it[2] < 10 ? -1 : z); if (it[0] === 'solar') layer('base' + i); });
-    if (i === TOP) { [[0, FY, W, .5], [0, D - .5, W, .5], [0, FY + .5, .5, D - FY - 1], [W - .5, FY + .5, .5, 9.9 - FY], [W - .5, 26.5, .5, 11]].forEach(r => { box('out', r[0], r[1], z - .04, r[2], r[3], 3.4); box('band', r[0] - .06, r[1] - .06, z + 3.36, r[2] + .12, r[3] + .12, .14); }); }
+    f.items.forEach(it => { const own = it[0] === 'solar' ? 'top' : it[0] === 'car' ? (it[2] > 0 ? 'car1' : 'car0') : it[0] === 'bike' ? 'car0' : 0; if (own) layer(own); item(it, z); if (own) layer('base' + i); });
+    if (i === TOP) { [[0, FY, 20.5, .5], [0, D - .5, W, .5], [0, FY + .5, .5, D - FY - 1], [W - .5, 1.94, .5, D - 2.44]].forEach(r => { box('out', r[0], r[1], z - .04, r[2], r[3], 3.4); box('band', r[0] - .06, r[1] - .06, z + 3.36, r[2] + .12, r[3] + .12, .14); }); }
     else { // stair flight up from this floor
       const r = FF / 18, t = (S.yL - S.y0) / 8;
       for (let n = 1; n <= 8; n++) { const h = n * r; box('band', S.x0, S.y0 + (n - 1) * t, z + Math.max(0, h - 1.1), 4, t, Math.min(h, 1.1) - .08); box('stone', S.x0, S.y0 + (n - 1) * t - .06, z + h - .08, 4, t + .06, .08);
         if (!i) layer('up0'); const q = FF / 2 + n * r; box('band', 25.25, S.yL - n * t, z + q - 1.1, 4, t, 1.02); box('stone', 25.25, S.yL - n * t, z + q - .08, 4, t + .06, .08); if (!i) layer('base0'); }
-      if (!i) { layer('up0'); for (let q = 0; q < 4; q++) box('oak', 21.1 + q * 2.03, 25.59, .1, 1.99, .06, 4.4); }
+      if (!i) { layer('up0'); for (let q = 0; q < 4; q++) box('oak', 21.1 + q * 2.03, 1.375, .1, 1.99, .06, 4.4); }
       box('band', S.x0, S.yL, z + FF / 2 - .6, 8.35, S.y1 - S.yL, .52); box('stone', S.x0, S.yL, z + FF / 2 - .08, 8.35, S.y1 - S.yL, .08);
       for (let n = 1; n <= 8; n++) [[24.75, n * r], [25.3, FF - (n - 1) * r]].forEach(([x, h], k) => { if (!i) layer(k ? 'up0' : 'base0'); box('dark', x, S.y0 + (n - .5) * t, z + h - .1, .07, .07, 3.1); });
       const rail = (x, h0, up) => solid('dark', new T.BoxGeometry(.13, .13, Math.hypot(8 * t, 8 * r)).rotateX(up * Math.atan2(r, t)), x + .035, (S.y0 + S.yL) / 2, z + h0 + 4.5 * r + 2.98);
       rail(25.3, FF / 2, -1); if (!i) layer('base0'); rail(24.75, 0, 1);
     }
     layer('full' + i); f.walls.forEach(w => buildWall(w, z, H));
+    if (!i) { COLS.forEach(p => box('wall', p[0] - .5, p[1] - .5, CUT, 1, 1, H - CUT)); [[FY + .9, .7], [1.7, 15.2]].forEach(([a, b]) => box('linen', LANE.x1 - .17, Math.min(a, b), H - .45, .34, Math.abs(b - a), .42)); } // roll-down blinds between lane and hall
     if (i < TOP) { // ceiling fans, downlights and curtains
-      [[[7, 15], [6.7, 31.6], [21.5, 31.5]], [[7.5, -9], [21, -5], [6.7, 31.6], [23, 31]]][i].forEach(([fx, fy], n) => { const t = z + FF - .5; cyl('white', fx, fy, t - .15, .25, .15); cyl('white', fx, fy, t - 1.1, .05, 1); cyl('white', fx, fy, t - 1.4, .38, .32, .3); for (let q = 0; q < 3; q++) { const an = q * 2.094 + n * .5, g = new T.BoxGeometry(1.75, .035, .42).rotateX(.16).translate(1.2, 0, 0).rotateY(an); solid('white', g, fx, fy, t - 1.24); } });
-      [[5, -10], [15, -10], [25, -10], [9, -3], [17, -3], [25, -3], [5, 3.2], [15, 3.2], [25, 3.2], [5, 9.4], [15, 9.4], [25, 9.4], [19, 15], [19, 20], [19, 24.5], [25, 12.7], [5, 28], [10, 35], [15, 31], [25, 29], [25, 35]].forEach(p => { if (i || p[1] > 12) cyl('lamp', p[0], p[1], z + FF - .53, .2, .03); });
+      [[[15.8, -7], [16.5, 7], [25, 11], [17, 20], [9, 31.5], [21.5, 31.5]], [[7.5, -9], [8, 7], [22, 9], [7, 31.6], [22.5, 31.6]], [[7.5, -9], [21.5, 6.5], [22, 19], [6.7, 31.6], [23, 31]]][i].forEach(([fx, fy], n) => { const t = z + FF - .5; cyl('white', fx, fy, t - .15, .25, .15); cyl('white', fx, fy, t - 1.1, .05, 1); cyl('white', fx, fy, t - 1.4, .38, .32, .3); for (let q = 0; q < 3; q++) { const an = q * 2.094 + n * .5, g = new T.BoxGeometry(1.75, .035, .42).rotateX(.16).translate(1.2, 0, 0).rotateY(an); solid('white', g, fx, fy, t - 1.24); } });
+      [[5, -10], [15, -10], [25, -10], [9, -3], [17, -3], [5, 3.2], [15, 3.2], [25, 3.2], [5, 9.4], [15, 9.4], [25, 9.4], [19, 15], [19, 20], [19, 24.5], [25, 12.7], [5, 28], [10, 35], [15, 31], [25, 29], [25, 35]].forEach(p => { cyl('lamp', p[0], p[1], z + FF - .53, .2, .03); });
       // storage lofts above the bathrooms, opened from the landing
-      (i === 1 ? [[.75, 16.7, 8.6, 4.25, 9.74]] : []).forEach(q => { box('white', q[0], q[1], z + 7.65, q[2], q[3], .12); cyl('lamp', q[0] + q[2] * .6, q[1] + 2.1, z + 7.62, .2, .03); for (let k = 0; k < 2; k++) box('linen', q[4], q[1] + k * q[3] / 2 + .02, z + 7.8, .06, q[3] / 2 - .04, 2); });
-      if (i) f.walls.filter(w => w.t > .5).forEach(w => w.ops.filter(o => o.k === 'win' && o.w > 2.2).forEach(o => [-1, 1].forEach(e => curtain(w, o, e, z))));
+      (i === 2 ? [[.75, 16.7, 8.6, 4.25, 9.74]] : []).forEach(q => { box('white', q[0], q[1], z + 7.65, q[2], q[3], .12); cyl('lamp', q[0] + q[2] * .6, q[1] + 2.1, z + 7.62, .2, .03); for (let k = 0; k < 2; k++) box('linen', q[4], q[1] + k * q[3] / 2 + .02, z + 7.8, .06, q[3] / 2 - .04, 2); });
+      if (i) f.walls.filter(w => w.t > .5).forEach(w => w.ops.filter(o => o.k === 'win' && o.w > 2.2 && !(o.c > 20.5 && w.y1 < 0 && PLAN.horiz(w))).forEach(o => [-1, 1].forEach(e => curtain(w, o, e, z))));
     }
     { box('steel', 5.64, 19.6, z + 6.6, .07, .8, .8); box('steel', 6.5, 21.32, z + 6.6, .8, .07, .8); } // exhaust fans into the duct
     layer('cut' + i); f.walls.forEach(w => buildWall(w, z, CUT, true)); if (i) cyl('white', 6.5, 19.8, z, .19, CUT);
     if (i) { layer('base' + i); [[-.02, FY - .02, W + .04, .02], [-.02, D, W + .04, .02], [-.02, FY, .02, D - FY], [W, FY, .02, D - FY]].forEach(q => box('out', q[0], q[1], z - .5, q[2], q[3], .5)); } // painted slab edge
-    if (i === 1) { // flat washable tile panel around the left front windows
+    if (i === 1 || i === 2) { // flat washable tile panel around the left front windows
       layer('full' + i); const o = f.walls[2].ops[0], p0 = .8, p1 = 12, l = o.c - o.w / 2, r = o.c + o.w / 2, z0 = z - .5, z1 = z + FF - .5; [[p0, l, z0, z1], [r, p1, z0, z1], [l, r, z0, z + o.s], [l, r, z + o.h, z1]].forEach(q => box('clad', q[0], FY - .12, q[2], q[1] - q[0], .1, q[3] - q[2]));
     }
   });
   layer('base0'); // washable base course and door mats
-  [[-.07, 10.45, .07, 27.55], [W, 10.45, .07, 27.55], [0, D, 13.6, .07], [17.2, D, W - 17.2, .07]].forEach(q => box('base', q[0], q[1], -1.5, q[2], q[3], 4)); [0, 14.5, 29].forEach(q => [0, FY].forEach(r => box('base', q - .05, r - .05, -1, 1.1, 1.1, 2.6))); box('dark', 21.2, 9.45, -.5, 3.6, .92, .05);
-  layer('up0'); cyl('lamp', 27.3, 16.6, 8.2, .2, .03);
+  [[-.07, FY, .07, D - FY], [W, FY, .07, D - FY], [0, D, 13.6, .07], [17.2, D, W - 17.2, .07], [0, FY - .07, 1, .07], [10.5, FY - .07, 1.15, .07], [15.75, FY - .07, 9.5, .07], [28.95, FY - .07, 1.05, .07]].forEach(q => box('base', q[0], q[1], -1.5, q[2], q[3], 4)); box('dark', 25.4, -13.6, .01, 3, 2.6, .04); box('dark', 12.2, -13.6, .01, 3.2, 2.6, .04);
+  layer('up0'); cyl('lamp', 27.3, -7.97, 8.2, .2, .03);
   layer('top'); { // one roof over the whole terrace: solar panels slope to the front, insulated sheets slope to the back
     const z = floors[TOP].z, fall = .06, ya = .9, yb = 38.9, top = y => 11.85 - (y - ya) * fall, sl = Math.atan(fall), len = (yb - ya) / Math.cos(sl), my = (ya + yb) / 2;
-    box('out', 20.1, 10, z + 8.5, 10.3, 16.9, .4); box('out', 0, 16.3, z + 8.5, 8.05, 9.65, .35);
+    box('out', 20.1, -14.7, z + 8.5, 9.95, 16.85, .4); box('out', 0, 16.3, z + 8.5, 8.05, 9.65, .35);
     solid('sheet', new T.BoxGeometry(30.2, .2, len).rotateX(-sl), 15, my, z + top(my)); for (let x = .4; x < 30; x += 1.4) solid('sheet', new T.BoxGeometry(.18, .12, len).rotateX(-sl), x, my, z + top(my) + .14);
     [.25, 7.7, 15, 22.3, 29.75].forEach(x => solid('steel', new T.BoxGeometry(.2, .28, len).rotateX(-sl), x, my, z + top(my) - .24)); [19.5, 37.75].forEach(y => box('dark', 0, y - .15, z + top(y) - .7, 30, .3, .32));
-    [[.25, 37.75, 3.5], [15, 37.75, 3.5], [29.75, 37.75, 3.5], [.25, 19.5, 8.8], [7.84, 19.5, 8.8], [20.7, 19.5, 8.9], [29.75, 19.5, 8.9]].forEach(([x, y, h]) => box('dark', x - .16, y - .16, z + h, .32, .32, top(y) - .7 - h));
+    [[.25, 37.75, 3.5], [15, 37.75, 3.5], [29.75, 37.75, 3.5], [.25, 19.5, 8.8], [7.84, 19.5, 8.8], [15, 19.5, 0], [29.75, 19.5, 3.5]].forEach(([x, y, h]) => box('dark', x - .16, y - .16, z + h, .32, .32, top(y) - .7 - h));
     box('steel', 0, yb - .05, z + top(yb) - .25, 30, .42, .3); box('steel', .1, yb, 0, .24, .24, z + top(yb) - .2); // back gutter and downpipe
     [[6.5, 19.8], [7.1, 20.4]].forEach(q => cyl('white', q[0], q[1], z + 8.8, .17, 4.2)); // drain vent and fan pipe
     // roll-down blinds, shown rolled up
-    [[.6, -14.4, 14.1, .3], [15.3, -14.4, 14.1, .3], [.6, 37.5, 14.1, .3], [15.3, 37.5, 14.1, .3], [.1, -13.9, .3, 14.8], [29.6, -13.9, .3, 14.8], [.1, 1.8, .3, 14.3], [29.6, 1.8, .3, 8.4], [.1, 26.2, .3, 11], [29.6, 26.8, .3, 10.4]].forEach(q => box('linen', q[0], q[1], z + 8.75, q[2], q[3], .34));
-    [[8, -7, 11.1], [22, -7, 11.1], [9, 9, 11.3], [21, 5, 11.5], [14, 31, 9.9]].forEach(([fx, fy, h], n) => { const t = z + h - .3; cyl('white', fx, fy, t - 1.1, .05, 1.1); cyl('white', fx, fy, t - 1.4, .38, .32, .3); cyl('lamp', fx + 3, fy, z + h - .4, .2, .05); for (let q = 0; q < 3; q++) { const g = new T.BoxGeometry(1.75, .035, .42).rotateX(.16).translate(1.2, 0, 0).rotateY(q * 2.094 + n * .5); solid('white', g, fx, fy, t - 1.24); } });
+    [[.6, -14.4, 14.1, .3], [15.3, -14.4, 5, .3], [.6, 37.5, 14.1, .3], [15.3, 37.5, 14.1, .3], [.1, -13.9, .3, 14.8], [.1, 1.8, .3, 14.3], [29.6, 2.2, .3, 17], [.1, 26.2, .3, 11], [29.6, 19.8, .3, 17.4]].forEach(q => box('linen', q[0], q[1], z + 8.75, q[2], q[3], .34));
+    [[6, -7, 11.1], [15, -7, 11.1], [8, 9, 11.3], [22, 8, 11.4], [19, 21, 10.6], [9, 31, 9.9], [20, 31, 9.9]].forEach(([fx, fy, h], n) => { const t = z + h - .3; cyl('white', fx, fy, t - 1.1, .05, 1.1); cyl('white', fx, fy, t - 1.4, .38, .32, .3); cyl('lamp', fx + 3, fy, z + h - .4, .2, .05); for (let q = 0; q < 3; q++) { const g = new T.BoxGeometry(1.75, .035, .42).rotateX(.16).translate(1.2, 0, 0).rotateY(q * 2.094 + n * .5); solid('white', g, fx, fy, t - 1.24); } });
   }
 
   layer('site'); {
     const { x0, x1, y0, y1 } = PLOT;
-    box('earth', -300, -340, -2, 624, 324, .45); box('earth', -300, y0, -2, 624, 360, .5);
-    box('road', -300, -40, -1.6, 624, 22, .1);
-    box('paver', x0, y0, -1.5, 30, 60, .3);
-    box('paver', 5.5, y0 - 2, -1.5, 23.2, FY - y0 + 2, .5);
-    const bw = (x, y, w, d) => { box('base', x - .05, y - .05, -1.5, w + .1, d + .1, 1.9); box('out', x, y, -1.5, w, d, 5.6); box('band', x - .08, y - .08, 4.1, w + .16, d + .16, .15); };
-    const [g0, g1] = YARD.gate, [k0, k1] = YARD.wicket; bw(x0, y0, g0 - x0, .5); bw(g1, y0, k0 - g1, .5); bw(k1, y0, x1 - k1, .5); [x0, x1 - .5].forEach(q => { bw(q, y0, .5, FY - y0); bw(q, FY + 1, .5, -FY - 1); bw(q, 1, .5, 9.45); bw(q, D, .5, y1 - D); }); bw(x0, y1 - .5, 30, .5);
-    const leaf = (p, q) => { for (let a = p + .3; a < q - .1; a += .36) box('dark', a, y0 + .2, -.9, .07, .09, 4.6); box('dark', p, y0 + .21, -.9, q - p, .07, 2.7); [-.9, 3.65].forEach(h => box('dark', p, y0 + .18, h, q - p, .13, .15)); [p, q - .14].forEach(a => box('dark', a, y0 + .18, -.9, .14, .13, 4.7)); };
-    for (let i = 0; i < 4; i++) leaf(g0 + i * (g1 - g0) / 4 + .04, g0 + (i + 1) * (g1 - g0) / 4 - .04); leaf(k0 + .05, k1 - .05);
-    box('band', -300, y0 - 2.4, -1.6, 624, .4, .3); box('white', -300, -29.2, -1.5, 0, 0, 0);
-    for (let a = 1.6; a < 5.4; a += 1.6) placed.push({ name: 'plant', x: a + .4, y: -14.6, z: -1.2, turn: Math.round(a) % 4, size: 1.9, g: cur.g });
+    box('earth', -300, -340, GL - .5, 624, 324, .45); box('earth', -300, y0, GL - .5, 624, 360, .5);
+    box('road', -300, -40, GL - .1, 624, 22, .1);
+    box('paver', x0, D, GL - .3, 30, y1 - D, .32); box('paver', x0, y0 - 2, GL - .3, 30, 2, .32);
+    const bw = (x, y, w, d) => { box('base', x - .05, y - .05, -1.5, w + .1, d + .1, 2.6); box('out', x, y, -1.5, w, d, 6.4); box('band', x - .08, y - .08, 4.9, w + .16, d + .16, .15); };
+    [x0, x1 - .5].forEach(q => bw(q, D + .1, .5, y1 - D - .1)); bw(x0, y1 - .5, 30, .5);
   }
   bake();
   /* decode the models and stand them in place; the file is all local, so this takes a moment, not a download */
@@ -285,14 +289,16 @@ plant() { model('plant', w * 1.45); },
     groups.top.g.visible = level < 0; groups.up0.g.visible = level !== 0;
   }
 
+  const cars = n => { groups.car0.g.visible = n > 0; groups.car1.g.visible = n > 1; }; // the outer car stays longest: it can leave on its own
+
   /* walls you cannot walk through, per floor: [x0,y0,x1,y1] */
   const solids = floors.map((f, i) => {
     const out = [];
     f.walls.forEach(w => { let a = PLAN.start(w); const add = (s, e) => { if (e - s > .01) { const r = PLAN.strip(w, s, e); out.push([r.x, r.y, r.x + r.w, r.y + r.d]); } };
       [...w.ops].sort((p, q) => p.c - q.c).forEach(o => { if (o.s > 0 || o.k === 'steel') return; const third = o.w / 3, s0 = o.c - o.w / 2, e0 = o.c + o.w / 2; add(a, o.k === 'slide' ? s0 + third : o.k === 'fold' ? s0 + o.w / 6 : s0); a = o.k === 'slide' ? e0 - third : o.k === 'fold' ? e0 - o.w / 6 : e0; }); add(a, PLAN.end(w)); });
-    if (i === TOP) out.push([0, FY, W, FY + .5], [0, D - .5, W, D], [0, FY, .5, D], [W - .5, FY, W, D], [14.8, 1.1, 15.2, 1.5]);
-    if (!i) out.push([PLOT.x0, PLOT.y0, PLOT.x1, PLOT.y0 + .5], [PLOT.x0, PLOT.y1 - .5, PLOT.x1, PLOT.y1], [PLOT.x0, PLOT.y0, PLOT.x0 + .5, PLOT.y1], [PLOT.x1 - .5, PLOT.y0, PLOT.x1, PLOT.y1], [0, 0, 1, 1], [14.5, 0, 15.5, 1], [29, 0, 30, 1], [0, FY, 1, FY + 1], [14.5, FY, 15.5, FY + 1], [29, FY, 30, FY + 1]);
+    if (i === TOP) out.push([0, FY, W, FY + .5], [0, D - .5, W, D], [0, FY, .5, D], [W - .5, FY, W, D], [14.8, 1.1, 15.2, 1.5], [14.8, 19.3, 15.2, 19.7]);
+    if (!i) out.push([PLOT.x0, PLOT.y0 - 8, PLOT.x1, PLOT.y0 - 7.5], [PLOT.x0, PLOT.y1 - .5, PLOT.x1, PLOT.y1], [PLOT.x0, PLOT.y0 - 8, PLOT.x0 + .5, PLOT.y1], [PLOT.x1 - .5, PLOT.y0 - 8, PLOT.x1, PLOT.y1], ...COLS.map(p => [p[0] - .5, p[1] - .5, p[0] + .5, p[1] + .5]));
     return out;
   });
-  return { root, show, solids, M, wx, wz, ready };
+  return { root, show, cars, solids, M, wx, wz, ready };
 })();
