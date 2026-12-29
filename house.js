@@ -39,9 +39,11 @@ const HOUSE = (() => {
   const frontWindows = () => wall(E, FY + .375, 29.25, FY + .375, E, [{ ...win(6.2, 8, 2.5, 8), shade: 1 }, { ...win(16, 6, 2.5, 8), shade: 1 }, { ...win(25, 5.4, 2.5, 8), shade: 1 }]);
   const seats = (x, y) => [['round', x, y, 3, 3, 'S'], ['chair', x - 1.8, y + .7, 1.6, 1.5, 'E'], ['chair', x + 3.2, y + .7, 1.6, 1.5, 'W']];
 
+  const kids = (x, y) => [['ktable', x, y, 2.6, 2.6, 'S'], ['kchair', x + .8, y - 1.2, 1, 1, 'N'], ['kchair', x + .8, y + 2.8, 1, 1, 'S'], ['kchair', x - 1.2, y + .8, 1, 1, 'E'], ['kchair', x + 2.8, y + .8, 1, 1, 'W']];
+
   const floors = [
     { id: 'ground', name: 'Ground floor', short: 'Ground', z: 0,
-      blurb: 'The event floor. Two cars stand one behind the other along the left wall, and one long hall runs beside them from the road to the back. Move the cars out and it is all one space.',
+      blurb: 'Playschool on weekday mornings, gatherings in the evening, two cars at night. Use the buttons to see each.',
       walls: [
         ...sides([high(-7), high(5), ...wetVent(7.6, 9.2).map(o => ({ ...o, bars: 2 }))], [high(6), high(14), high(22)]),
         wall(E, FY + .375, 29.25, FY + .375, E, [{ k: 'steel', c: 5.75, w: 9.4, s: 0, h: 9, drop: .5 }, { ...door(13.7, 4, 0, 1), steel: 1 }, barred(18.1, 3.8), { ...door(27.1, 3.6, 1, 1), steel: 1 }, { ...vent(23, 3, 7.6, 9.2), bars: 2 }]),
@@ -57,52 +59,29 @@ const HOUSE = (() => {
       ],
       rooms: [
         { n: 'Parking lane', x: E, y: YF, w: LANE.x1 - E, d: LANE.y1 - YF, f: 'paver', open: 1, v: [2.2, 15.2, 10, -8], lbl: [5.8, -.2], note: 'Two cars, one behind the other, plus a motorbike. Use the switch at the top to take cars out. The floor is level with the hall, so without the cars it simply becomes more hall. Only the first few feet behind the gate slope down to the road. The inner car can leave only after the outer one.' },
-        { n: 'Event hall', x: E, y: YF, w: 28.5, d: 51, f: 'tile', v: [16, -11, 16, 30], lbl: [18.4, 8], note: 'One open space, about 51 ft from front to back. Without cars it grows by the parking lane, to about 1,250 sq ft. Roll-down blinds hide the cars when they stay in. Guests have their own steel door from the road. Serving counter with sink at the back.',
+        { n: 'Hall', x: E, y: YF, w: 28.5, d: 51, f: 'tile', v: [16, -11, 16, 30], lbl: [18.4, 8], note: 'One open space, about 51 ft from front to back. Without cars it grows by the parking lane, to about 1,250 sq ft. Roll-down blinds hide the cars when they stay in. Guests have their own steel door from the road. Serving counter with sink at the back, and a wall of cupboards that hides everything the school needs.',
           parts: [[LANE.x1, YF, 20.51 - LANE.x1, 15.125], [LANE.x1, 1.375, 29.25 - LANE.x1, 14.95], [8.03, 16.325, 21.22, 9.625], [E, 25.95, 28.5, 11.3]] },
-        { ...stairHall('The family door opens here, straight from the road. You reach every floor without walking through the hall, and event guests never see your stair. The door to the hall locks.'), n: 'Family entrance' },
-        { n: 'Toilet 1', x: E, y: 16.7, w: 6.9, d: 4.25, f: 'grip', wet: 1, v: [5, 17.6, 1.6, 20], note: 'For event guests, straight from the hall. High barred window in the left wall. The closed duct in the corner holds the one drain for all floors.' },
-        { n: 'Toilet 2', x: E, y: 21.325, w: 6.9, d: 4.25, f: 'grip', wet: 1, v: [6.6, 24.8, 2, 22.6], note: 'So men and women can have one each. Two washbasins stand outside, around the corner.' },
+        { ...stairHall('The family door opens here, straight from the road. You reach every floor without walking through the hall, and other guests never see your stair. The door to the hall locks.'), n: 'Family entrance' },
+        { n: 'Children’s toilet', x: E, y: 16.7, w: 6.9, d: 4.25, f: 'grip', wet: 1, v: [5, 17.6, 1.6, 20], note: 'Low WC and low basin. A school usually needs separate toilets for boys and girls, so ask how many are required. High barred window in the left wall. The closed duct in the corner holds the one drain for all floors.' },
+        { n: 'Adult toilet', x: E, y: 21.325, w: 6.9, d: 4.25, f: 'grip', wet: 1, v: [6.6, 24.8, 2, 22.6], note: 'For guests and teachers. Two washbasins stand outside, around the corner, one of them at child height.' },
         { n: 'Tall storage', x: 25.27, y: -9.285, w: 3.98, d: 6.02, f: 'tile', v: [27, -8.47, 27.4, -3.3], lbl: [27.3, -5.8], note: 'Under the upper flight, with a normal door from the family entrance. Shoes, inverter, cleaning things.' },
         { n: 'Low storage', x: 21.25, y: -2.9, w: 8, d: 3.9, f: 'tile', v: [25.8, 5, 25.8, 0], lbl: [25.2, -1], note: 'Under the landing, about 4½ ft high, opened from the hall. Folding chairs and tables.' }
       ],
       items: [
         ['car', 4.3, 2, 6, 13.6, 'S'], ['car', 4.3, -12.5, 6, 13.6, 'S'], ['bike', 1.1, -8.5, 2.2, 5.6, 'S'],
         ['kcounter', 1, 35.25, 8.4, 2, 'S'], ['fridge', 9.7, 35.05, 2.2, 2.2, 'S'],
-        ['wc', 3.9, 18.75, 1.4, 2.2, 'S'], ['basin', 1.4, 19.6, 1.6, 1.35, 'S'], ['wc', 3.7, 21.325, 1.4, 2.2, 'N'], ['basin', 5.6, 21.325, 1.6, 1.3, 'N'], ['basin', 2.2, 25.95, 1.55, 1.45, 'N'], ['basin', 4.6, 25.95, 1.55, 1.45, 'N'],
+        ['kwc', 4, 19, 1.2, 1.95, 'S'], ['kbasin', 1.4, 19.75, 1.6, 1.2, 'S'], ['wc', 3.7, 21.325, 1.4, 2.2, 'N'], ['basin', 5.6, 21.325, 1.6, 1.3, 'N'], ['kbasin', 2.2, 25.95, 1.55, 1.2, 'N'], ['basin', 4.6, 25.95, 1.55, 1.45, 'N'],
+        ['cupwall', 27.75, 4, 1.5, 24, 'W'],
         ...seats(22, 7), ...seats(22, 14.5), ...seats(22, 22), ...seats(22, 30),
         ['plant', 27.7, 35.7, 1.4, 1.4, 'S'], ['plant', 27.7, 2, 1.4, 1.4, 'S']
+      ],
+      // shown instead of cars and party tables on a school day
+      school: [
+        ['mat', 1.5, -8, 8, 16, 'N'], ['slide', 3, 9, 2.4, 6, 'S'],
+        ...kids(17.5, 6), ...kids(22.5, 11), ...kids(17.5, 16), ['mat', 14, 25, 10, 8, 'N']
       ] },
 
     { id: 'first', name: 'First floor', short: 'First', z: FF,
-      blurb: 'The guest floor: two guest rooms at the quiet back, two bathrooms, and a large free space at the front.',
-      walls: [
-        ...sides([flush(-3), flush(7), ...wetVent(5.5, 7.5)], [flush(7), flush(19)]),
-        frontWindows(),
-        wall(E, 37.625, 29.25, 37.625, E, [win(6.7, 6.5), win(22.8, 6.5)]),
-        wall(E, L2, 9.7275, L2, P), wall(E, L3, 9.35, L3, P), ...ductWalls(), wall(XW, 19.01, XW, 20.95, P),
-        wall(9.54, 16.7, 9.54, 25.575, P, [door(18, 2.4, 0, -1), door(24.1, 2.4, 1, -1)]),
-        wall(E, L4, 29.25, L4, P, [door(13.2, 2.7, 1, 1), door(16.8, 2.7, 0, 1)]), wall(XG, 25.95, XG, 37.25, P),
-        ...stairWalls()
-      ],
-      rooms: [
-        { n: 'Free space', x: E, y: YF, w: 28.5, d: 39, f: 'tile', v: [15.5, -1, 5, -11], lbl: [15.5, 6], note: 'A sitting corner with TV at the front, the rest left free: children, yoga, extra mattresses, or a quiet place during an event. Small tea counter on the bathroom pipes, so guests need not come up to your kitchen.',
-          parts: [[E, YF, 19.76, 15.125], [E, 1.375, 28.5, 14.95], [9.73, 16.325, 19.52, 9.25]] },
-        stairHall('The door locks from inside, so guests can close their floor at night.'),
-        { n: 'Guest bathroom 1', x: E, y: 16.7, w: 8.6, d: 4.25, f: 'grip', wet: 1, v: [7.6, 17.7, 2, 18.6], note: 'Shower, WC and basin, with its own window. Opens from the free space, not from a bedroom, so anybody can use it.' },
-        { n: 'Guest bathroom 2', x: E, y: 21.325, w: 8.6, d: 4.25, f: 'grip', wet: 1, v: [7.4, 24.2, 2, 22.6], note: 'The same again, a few steps from both guest rooms.' },
-        { n: 'Guest room 1', x: E, y: 25.95, w: 14.0625, d: 11.3, f: 'wood', v: [11.4, 28.2, 2.5, 35], note: 'The wardrobes take 2 ft along the shared wall, so the part to cool is about 12 × 11 ft, a standard room. They also keep noise out.' },
-        { n: 'Guest room 2', x: 15.1875, y: 25.95, w: 14.0625, d: 11.3, f: 'wood', v: [18.6, 28.2, 27.5, 35], note: 'The mirror image of guest room 1.' }
-      ],
-      items: [
-        ['tv', E, -12.6, 1.3, 6.6, 'E'], ['rug', 3.6, -13.2, 6.4, 7.6, 'E'], ['sofa', 10, -13, 2.9, 7.4, 'W'], ['low', 6, -11, 2, 3.4, 'E'],
-        ['kcounter', E, 14.3, 4.9, 2, 'S'], ['fridge', 5.75, 14.1, 2.2, 2.2, 'S'], ...seats(23, 5.5), ['plant', 18.4, -.4, 1.4, 1.4, 'S'], ['plant', 27.7, 23.9, 1.4, 1.4, 'S'],
-        ['shower', E, 16.7, 2.9, 4.25, 'E'], ['wc', 4.1, 18.75, 1.4, 2.2, 'S'], ['basin', 8.04, 19.55, 1.3, 1.38, 'S'],
-        ['shower', E, 21.325, 2.9, 4.25, 'E'], ['wc', 4, 21.325, 1.4, 2.2, 'N'], ['basin', 5.9, 21.325, 1.9, 1.3, 'N'],
-        ['bed', E, 29.8, 6.7, 6, 'E'], ['side', E, 35.9, 1.4, 1.3, 'E'], ['wardrobe', 12.8, 29.2, 2, 8, 'W'], ['arm', 1.2, 26.5, 2.5, 2.5, 'N'],
-        ['bed', 22.55, 29.8, 6.7, 6, 'W'], ['side', 27.85, 35.9, 1.4, 1.3, 'W'], ['wardrobe', 15.2, 29.2, 2, 8, 'E'], ['arm', 26.3, 26.5, 2.5, 2.5, 'N']
-      ] },
-
-    { id: 'second', name: 'Second floor', short: 'Second', z: FF * 2,
       blurb: 'Your home: living room at the front, open kitchen and dining behind it, a family and study space, and both bedrooms at the quiet back.',
       walls: [
         ...sides([flush(-2.6), { ...win(6, 5, 3.6, 7.5), flush: 1 }, { ...vent(14.3, 2.6, 4.5, 7.5), flush: 1 }, ...wetVent(5.5, 7.5)], [flush(7), flush(19)]),
@@ -143,28 +122,37 @@ const HOUSE = (() => {
         ['bunk', 26.2, 30.65, 3, 6.5, 'S'], ['desk', 18.4, 35.3, 6, 1.9, 'S'], ['chair', 19.4, 33.5, 1.5, 1.6, 'N'], ['chair', 21.9, 33.5, 1.5, 1.6, 'N'], ['wardrobe', 23.2, 25.95, 6, 1.9, 'N']
       ] },
 
-    { id: 'terrace', name: 'Terrace', short: 'Terrace', z: FF * 3,
-      blurb: 'Fully shaded: one roof of solar panels and insulated sheets over the whole terrace, open at the sides, with two toilets, washbasins and a counter.',
+    { id: 'second', name: 'Second floor', short: 'Second', z: FF * 2,
+      blurb: 'A private guest suite at the back and a shaded terrace at the front, both under the solar roof.',
       walls: [
         skin(wall(20.7, YF, 20.7, LS, P, [{ ...door(-11.775, 3.4, 0, 1), lock: 1 }, win(-4.575, 6, 3, 7.5)])),
         wall(29.625, FY, 29.625, 1.94, E),
         wall(20.5, FY + .375, 29.25, FY + .375, E, [{ ...win(25, 5.4, 2.5, 7.5), shade: 1 }]),
         { ...wall(20.5, 1.565, 29.25, 1.565, E), flip: 1 },
-        // two toilets above the bathrooms below, on the same pipes
-        wall(.375, 16.325, .375, 25.95, E, wetVent(5.5, 7.5)), wall(E, L2, 8.0275, L2, P), wall(E, L3, 7.65, L3, P), wall(E, L4, 8.0275, L4, P), ...ductWalls(),
-        wall(XW, 16.325, XW, 25.95, P, [door(17.95, 2.3, 0, -1), door(23.75, 2.4, 1, -1)])
+        // guest suite: its bathroom and the terrace toilet stand above the bathrooms below, on the same pipes
+        skin(wall(E, L2, 29.25, L2, P, [door(6.2, 2.2, 0, -1), door(11.2, 3.2, 0, 1), win(20.5, 9, 2.5, 7.5)])),
+        wall(.375, 16.325, .375, 38, E, wetVent(5.5, 7.5)), wall(29.625, 16.325, 29.625, 38, E, [{ ...win(21, 5, 3, 7.5), flush: 1 }]),
+        wall(E, 37.625, 29.25, 37.625, E, [win(6.7, 6.5), win(22.8, 6.5)]),
+        wall(E, L3, 7.65, L3, P), ...ductWalls(), wall(XW, 16.7, XW, 25.575, P, [door(24.05, 2.8, 1, 1)]),
+        wall(E, L4, 29.25, L4, P, [door(13.2, 2.7, 1, 1), door(16.8, 2.7, 0, 1)]), wall(XG, 25.95, XG, 37.25, P)
       ], wallH: 8.5,
       rooms: [
-        { n: 'Covered terrace', x: .5, y: FY + .5, w: 29, d: 51.5, f: 'roof', open: 1, v: [26, 12, 6, -10], lbl: [14, 8.6], note: 'In full shade, with a 3½ ft wall and roll-down blinds all round. About 10 ft of headroom. For evenings, drying, plants, or a second event space of about 40 to 50 people.',
-          parts: [[.5, -14, 20, 15.94], [.5, 1.94, 29, 14.385], [8.03, 16.325, 21.47, 9.625], [.5, 25.95, 29, 11.55]] },
-        { ...stairHall('You and your guests come straight up without passing through any floor. The door locks at night.'), n: 'Stair room' },
-        { n: 'Toilet 1', x: E, y: 16.7, w: 6.9, d: 4.25, f: 'grip', wet: 1, v: [5, 17.6, 1.6, 20], note: 'Directly above the family bathroom, on the same drain.' },
-        { n: 'Toilet 2', x: E, y: 21.325, w: 6.9, d: 4.25, f: 'grip', wet: 1, v: [6.6, 24.8, 2, 22.6], note: 'With events on the ground floor, you could leave this one out and keep only the pipes. Two washbasins stand outside, around the corner.' }
+        { n: 'Shaded terrace', x: .5, y: FY + .5, w: 29, d: 30.3, f: 'roof', open: 1, v: [26, 11, 6, -10], lbl: [11, 4], note: 'In full shade, with a 3½ ft wall and roll-down blinds. For guests, evenings, drying and plants, with a small counter and sink.',
+          parts: [[.5, -14, 20, 15.94], [.5, 1.94, 29, 14.385]] },
+        { ...stairHall('Guests come straight up from the family door without passing through your home. The door locks at night.'), n: 'Stair room' },
+        { n: 'Guest sitting room', x: 8.03, y: 16.7, w: 21.22, d: 8.87, f: 'tile', v: [10, 23.6, 26, 19], lbl: [20.5, 21.4], note: 'With a tea counter, a small table and a sofa bed. Its wide window and door open to the terrace. A lockable front door of its own.' },
+        { n: 'Guest bedroom', x: E, y: 25.95, w: 14.0625, d: 11.3, f: 'wood', v: [11.4, 28.2, 2.5, 35], note: 'For the parents. The wardrobes take 2 ft along the shared wall, so the part to cool is about 12 × 11 ft.' },
+        { n: 'Children’s or spare room', x: 15.1875, y: 25.95, w: 14.0625, d: 11.3, f: 'wood', v: [18.6, 28.2, 27.5, 35], note: 'Two single beds for the guests’ children. Without guests it can be your office, or a room for a grown-up child.' },
+        { n: 'Guest bathroom', x: E, y: 21.325, w: 6.9, d: 4.25, f: 'grip', wet: 1, v: [6.8, 24.6, 2, 22.6], note: 'Shower, WC and basin, with its own window. On the one shared drain.' },
+        { n: 'Terrace toilet', x: E, y: 16.7, w: 6.9, d: 4.25, f: 'grip', wet: 1, v: [6.6, 17.6, 1.6, 20], note: 'Opens from the terrace, so visitors need not enter the guest suite.' }
       ],
-      items: [['solar', 0, -15.1, 30, 16.68, 'N'], ['tank', 25.4, 33.4, 3.8, 3.8, 'S'], ['wardrobe', 20.8, 1.96, 6, 1.9, 'N'], ['kcounter', 2, 35.4, 9, 2, 'S'],
-        ['wc', 3.9, 18.75, 1.4, 2.2, 'S'], ['basin', 1.4, 19.6, 1.6, 1.35, 'S'], ['wc', 3.7, 21.325, 1.4, 2.2, 'N'], ['basin', 5.6, 21.325, 1.6, 1.3, 'N'], ['basin', 2.2, 25.95, 1.55, 1.45, 'N'], ['basin', 4.6, 25.95, 1.55, 1.45, 'N'],
-        ...seats(5, -12), ...seats(14, -12), ...seats(5, 5), ...seats(23, 14),
-        ['plant', .7, -4, 1.4, 1.4, 'S'], ['plant', .7, 28.4, 1.4, 1.4, 'S']] }
+      items: [['solar', 0, -15.1, 30, 16.68, 'N'], ['tank', 25.5, 12.2, 3.8, 3.8, 'S'], ['wardrobe', 20.8, 1.96, 6, 1.9, 'N'], ['kcounter', .6, 14.15, 3.6, 2, 'S'],
+        ['wc', 3.9, 18.75, 1.4, 2.2, 'S'], ['basin', 1.4, 19.6, 1.6, 1.35, 'S'], ['shower', E, 21.325, 2.6, 4.25, 'E'], ['wc', 3.7, 21.325, 1.4, 2.2, 'N'], ['basin', 5.6, 21.325, 1.6, 1.3, 'N'],
+        ['kcounter', 8.03, 18.3, 2, 4, 'E'], ...seats(16, 19.3), ['sofa', 26.3, 18, 2.9, 7, 'W'], ['low', 23.2, 19.8, 2, 3.2, 'E'],
+        ['bed', E, 29.8, 6.7, 6, 'E'], ['side', E, 35.9, 1.4, 1.3, 'E'], ['wardrobe', 12.8, 29.2, 2, 8, 'W'], ['arm', 1.2, 26.5, 2.5, 2.5, 'N'],
+        ['bed', 22.7, 28.3, 6.5, 3.2, 'W'], ['bed', 22.7, 33.2, 6.5, 3.2, 'W'], ['side', 27.85, 31.7, 1.4, 1.3, 'W'], ['wardrobe', 15.2, 29.2, 2, 8, 'E'],
+        ...seats(5, -12), ...seats(14, -12), ...seats(6, 4),
+        ['plant', .7, -4, 1.4, 1.4, 'S'], ['plant', 18, 14.5, 1.4, 1.4, 'S']] }
   ];
 
   // steel grille on every outside window above the ground floor: upright bars with one cross rail, so children cannot climb it
@@ -188,23 +176,25 @@ const HOUSE = (() => {
   ];
 
   const ideas = [
-    ["One wall for all the toilets","The toilets and bathrooms stand in pairs, all on the left wall and above each other on all four levels. One vertical drain serves them all.","Every"],
+    ["One wall for all the toilets","The toilets and bathrooms stand in pairs, all on the left wall and above each other on all three levels. One vertical drain serves them all.","Every"],
+    ["One hall, three jobs","School in the morning, gatherings in the evening, cars at night. A 24 ft wall of cupboards, 1½ ft deep, swallows the toys, mats and small tables.","Ground"],
     ["Cars in a line, not side by side","Two cars one behind the other need one 10 ft lane along the wall. Side by side they took the whole front half of the ground floor.","Ground"],
     ["Stair in the front corner","The family door opens straight to it from the road, and nothing stands in the middle of any floor.","Every"],
     ["Storage under the stair","A tall store with a normal door below the upper flight, and about 30 sq ft of low storage below the landing for chairs and tables.","Ground"],
-    ["One roof, two jobs","The solar roof also shades the terrace and keeps the sun off the family floor below.","Terrace"],
-    ["Window seats with storage","Seating for three or four in 1½ ft of depth, with toys and bedding inside.","Second"],
-    ["Table joined to the island","One line instead of two pieces, which frees a whole sitting corner.","Second"],
-    ["Storage wall beside the utility","1¼ ft of depth becomes a floor-to-ceiling pantry and linen cupboard.","Second"],
-    ["Loft over the family bathroom","Its ceiling drops to 7½ ft. The space above holds suitcases and also hides pipes.","Second"],
-    ["Sliding doors","The utility and main bathroom doors slide instead of swinging into a small room. A 4½ inch brick wall is too thin to hide them, so they run along its face or in a boxed panel.","Second"],
+    ["Guests at terrace level","The guest suite shares the top level with the terrace, so no full floor is needed for guests. The solar roof shades both.","Second"],
+    ["Window seats with storage","Seating for three or four in 1½ ft of depth, with toys and bedding inside.","First"],
+    ["Table joined to the island","One line instead of two pieces, which frees a whole sitting corner.","First"],
+    ["Storage wall beside the utility","1¼ ft of depth becomes a floor-to-ceiling pantry and linen cupboard.","First"],
+    ["Loft over the family bathroom","Its ceiling drops to 7½ ft. The space above holds suitcases and also hides pipes.","First"],
+    ["Sliding doors","The utility and main bathroom doors slide instead of swinging into a small room. A 4½ inch brick wall is too thin to hide them, so they run along its face or in a boxed panel.","First"],
     ["Standard-size bedrooms","The main bedroom is about 135 sq ft. The guest rooms are about 135 sq ft plus a wall of wardrobes. Small rooms need only small ACs.","First, second"],
-    ["Bunk bed and full-height wardrobes","Sleep and store upwards, keep the floor clear.","Second"]
+    ["Bunk bed and full-height wardrobes","Sleep and store upwards, keep the floor clear.","First"]
   ];
   const later = [
-    ["Make the house shorter","Every 2 ft less depth saves about 180 sq ft over three floors."],
-    ["Leave the first floor unfinished at first","Build the shell and the pipes, and finish the guest rooms later. This spreads the cost without changing the design."],
-    ["Playschool on the ground floor","The hall is at ground level with its own entrance and two toilets. A school would still need low basins, small WCs, a proper ramp and both cars kept out during school hours. Lay the pipes for the basins now."],
+    ["Make the house shorter","Every 2 ft less depth saves about 120 sq ft over two floors."],
+    ["Strong enough for one more floor","Ask the engineer to design the foundation and columns for a full third floor. It costs a little now and is very hard to add later."],
+    ["Battery and car charger","The panels can run the school’s fans by day, and a battery covers evening power cuts. Lay the cable pipes now."],
+    ["Finish the guest suite later","Build the roof, walls and pipes first and finish the inside when you need it."],
     ['More solar', 'The sheet roof behind the panels can take more panels when you need them. It slopes gently the other way, so they would give a little less power.'],
     ['Washing machine under the utility counter', 'Clears standing room in the utility.']
   ];
@@ -228,25 +218,27 @@ const HOUSE = (() => {
   ];
 
   const decisions = [
-    ["AC sizes","Have a supplier work them out from room size, windows and roof insulation. The terrace roof shades the family floor all day. Insulate the terrace floor as well, so the bedrooms stay cool."],
-    ["Cars inside the building","Never run an engine with the gate closed. The high windows on the left help, but ask the engineer about an exhaust fan, a fire extinguisher at the gate, and where an electric car may charge. For a big event take both cars out: it is safer and the gate becomes a wide second exit."],
+    ["Playschool permission","I have not confirmed that a playschool is allowed in a house on this plot. Ask the local authority about use, fire safety, the number of toilets, child numbers and staff before you spend money on it."],
+    ["Cars on school days","Both cars must leave before the children arrive, so you need another place for them on every school day. Hose and dry the lane, then roll out the mats."],
+    ["AC sizes","Have a supplier work them out from room size, windows and roof insulation."],
+    ["Cars inside the building","Never run an engine with the gate closed. The high windows on the left help, but ask the engineer about an exhaust fan, a fire extinguisher at the gate, and where an electric car may charge. For a big gathering take both cars out: it is safer and the gate becomes a wide second exit."],
     ["The inner car is locked in","With cars in a line, the outer one must move first. Put the car you use least inside."],
-    ["One floor more than before","Three full floors plus the covered terrace make the house about 43 ft high at the roof. Height limits often change around this size, so ask the local authority early."],
-    ["Building up to the front edge","Many local rules require open space in front, and I have not confirmed what applies here. The ground floor now also comes forward to 1½ ft from the plot line. If a front gap is required, the hall and the parking lane get shorter by that much. Check power lines along the road too."],
+    ["Heat in the guest suite","The solar roof and sheets shade it, with an air gap above its own ceiling. It still needs insulation on that ceiling, and its rooms are 8½ ft high. Let hot air escape from the gap at the back."],
+    ["Building up to the front edge","Many local rules require open space in front, and I have not confirmed what applies here. The ground floor also comes forward to 1½ ft from the plot line. If a front gap is required, the hall and the parking lane get shorter by that much. Check power lines along the road too."],
     ["Car gate and turning in","The gate is about 9½ ft wide in four folding leaves. Turning straight into a lane needs a wide enough road: test it with your own car before you fix the wall. Leaves should fold inwards or sideways, not over the road."],
     ['Solar connection', '8.8 kW will probably need a three-phase connection. Ask the electricity company about the load, net metering and current subsidies before you order.'],
-    ["The big terrace roof","It covers about 1,600 sq ft and is open below, so strong wind lifts it as well as pushing it. The engineer must design the posts, bolts and slab together. Do not let a sheet supplier decide this alone. The panels face the road: if that is not roughly south, turn the layout."],
-    ['Will the covered terrace count as a floor?', 'A full roof may count towards the area and height you are allowed to build. Ask the local authority before the frame is ordered.'],
+    ["The big terrace roof","It covers about 1,600 sq ft. The front half is open below, so strong wind lifts it as well as pushing it. The engineer must design the posts, bolts and slab together. Do not let a sheet supplier decide this alone. The panels face the road: if that is not roughly south, turn the layout."],
+    ["How will the top level be counted?","The guest suite and the full roof will probably count towards the area and height you may build. Ask the local authority before drawings start."],
     ['Keeping the terrace dry', 'Solar panels alone are not a rainproof roof: water runs through the gaps. Ask for rubber seals and drain channels between the panels, a sheet below the walkway, a lid on the ladder hatch, and an overlap where panels and sheets meet.'],
     ["Weather on the terrace","Hot wind, dust, blowing rain and winter fog still come in from the sides. Choose strong outdoor blinds in side rails, with a mesh type against mosquitoes."],
     ["Neighbours and noise","The ground hall keeps music in better than an open terrace. Keep the terrace for quiet evenings and check the local night-time limits."],
-    ["Water pressure","The tank stands on the terrace floor, under the roof. That gives low pressure to the second-floor showers and none to the terrace toilets, so plan a small pressure pump."],
+    ["Water pressure","The tank stands on the terrace, at the level of the guest suite. That gives low pressure on the first floor and none in the suite, so plan a small pressure pump."],
     ['The shared drain', 'The vertical pipe stands in a closed duct about 1½ ft square, in the corner of the toilet on every floor. Give the duct a removable panel on each floor for repairs. Ask the plumber for a cleaning hatch at the bottom, a vent above the roof, and a separate connection for the ground-floor WCs, so a blockage lower down cannot push water up into them. Kitchen and laundry water should run in its own pipe beside it.'],
-    ["Air during events","High barred windows on both sides, the front and back windows and ceiling fans move the air. The side windows need permission, so plan two strong exhaust fans at the back as well. An AC for the whole hall would be large and costly to run."],
-    ["Crowds and exits","Tell the engineer that the ground hall, the first floor and the terrace must each carry a crowd. The hall has two doors to the road and the car gate. The back door leads only to the closed strip, so do not count it as an exit. The front doors open inwards because the road is so close: hook them open during events. The stair is 4 ft wide and the only way down from the terrace."],
+    ["Air in the hall","High barred windows on both sides, the front and back windows and ceiling fans move the air. The side windows need permission, so plan two strong exhaust fans at the back as well. An AC for the whole hall would be large and costly to run."],
+    ["Crowds and exits","Tell the engineer that the hall and the terrace must each carry a crowd. The hall has its own door to the road, and the car gate is a second way out: keep it unblocked and easy to open during school and gatherings. The back door leads only to the closed strip, so do not count it as an exit. The front doors open inwards because the road is so close: hook them open for gatherings, and keep them locked against strangers during school."],
     ["Locks on the stair doors","Each floor has a solid door to the stair. Use a lock with a turn knob on the room side and a key on the stair side, plus a bolt for the night. Anyone upstairs can still go down to the family door when the other floors are locked."],
     ["Doors to the stair","The closed stair hall keeps people private and also helps keep smoke out of the stair, which matters more now that cars stand below. Ask for fire-rated doors that close by themselves and never need a key from the inside. Add motion-sensor lights on the inverter."],
-    ["No bedroom on the ground floor","Older parents or guests must climb at least one floor. If that may become a problem, plan the lift now."],
+    ["No bedroom on the ground floor","Your home is one flight up, and guests climb two. If that may become a problem, plan the lift now."],
     ['Building up to both side boundaries', 'I have not confirmed that this is allowed on your plot. Ask the local authority before anything else. If a side gap is required, the width changes.'],
     ["Windows in the side walls","Every floor has windows in the left and right walls. Windows on a boundary wall are often not allowed, and a neighbour may build right against them, so ask the local authority and do not depend on them. Without them, the kitchen and the middle of each floor become darker. If you can keep 3 to 4 ft free along one side, those windows become safe to rely on. Waterproof the side walls well: they may be out of reach later."],
     ["Grilles and fire","Every outside window has a grille, which also stops people getting out. In every bedroom and at one front window on each floor, use a hinged grille that opens from inside without a hunt for the key."],
@@ -256,7 +248,7 @@ const HOUSE = (() => {
     ['Local approval', 'Setbacks, height and parking rules depend on plot size, road width and the local authority. Get the current rule sheet before drawings start.'],
     ['Earthquake zone', 'I could not confirm the zone for this town. Neighbouring districts are listed in zones III and IV. The structural engineer must confirm it against the current IS 1893.'],
     ["Soil test and flood level","Do both before fixing the foundation. The floor sits only 9 inches above the road, so that cars can roll in. If the street floods higher than that, raise it: every 3 inches more needs about 2 ft more ramp."],
-    ["Lift","Your home is now two flights up. This layout does not hold space for a lift yet. The best place is beside the stair, behind the landing, about 5 × 5 ft on each floor. Decide early."],
+    ["Lift","This layout does not hold space for a lift yet. The best place is beside the stair, behind the landing, about 5 × 5 ft on each floor. Use it as a cupboard until you need it."],
     ["Columns and beams","Column positions are indicative. Two columns stand between the parking lane and the hall, and the beams over the hall span about 18 ft, which makes them deep. The walls upstairs need beams below them. The terrace roof posts must stand on real columns, not on the slab."],
     ['Water and power', 'Borewell or municipal supply, tank size, inverter, and conduits for solar and a car charger. Conduits cost little now and a lot later.'],
     ['Rainwater', 'Roof pipes should lead to a recharge pit under the paved strip at the back.']

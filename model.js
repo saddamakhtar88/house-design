@@ -115,7 +115,7 @@ const MODEL = (() => {
       if (o.bars) { const off = (w.skin || (PLAN.horiz(w) ? w.y1 < D / 2 : w.x1 < W / 2) ? -1 : 1) * (w.t / 2 - .06); for (let q = o0 + .36; q < o1 - .1; q += .36) put('dark', q, q + .06, o.s, o.h, .07, off); for (let q = o.bars > 1 ? (o.s + o.h) / 2 : o.s + .9; q < o.h - .3; q += o.bars > 1 ? 99 : 1.35) put('dark', o0, o1, q, q + .1, .05, off); }
       if (o.s) put('band', o0 - .1, o1 + .1, o.s - .12, o.s, w.t + .3);
       const face = PLAN.horiz(w) ? (w.y1 > D / 2 ? 1 : -1) : (w.x1 > W / 2 ? 1 : -1);
-      if (ext && !cut && o.w > 2 && !o.flush && o.k !== 'slide' && H > 9 && (o.shade || !(PLAN.horiz(w) && face < 0))) { // rain and sun shade, sloped so dust washes off
+      if (ext && !cut && o.w > 2 && !o.flush && o.k !== 'slide' && H > 8 && (o.shade || !(PLAN.horiz(w) && face < 0))) { // rain and sun shade, sloped so dust washes off
         const L = o.w + .8, hz = PLAN.horiz(w), g = hz ? new T.BoxGeometry(L, .2, 1.6).rotateX(-face * .16) : new T.BoxGeometry(1.6, .2, L).rotateZ(-face * .16), off = face * (w.t / 2 + .72);
         solid('band', g, hz ? o.c : w.x1 + off, hz ? w.y1 + off : o.c, z + o.h + .38);
       }
@@ -138,7 +138,7 @@ const MODEL = (() => {
 bed() { b('oak', 0, .1, .3, LW, LD - .1, .5); b('oak', 0, 0, 0, LW, .18, 3.3); b('linen', .06, .2, .8, LW - .12, LD - .3, .8, .16); const n = LW > 4 ? 2 : 1, p = LW / n; for (let i = 0; i < n; i++) { b('linen', i * p + .28, .25, 1.55, p - .56, 1.35, .5, .23); b('white', i * p + .4, .75, 1.7, p - .8, 1.2, .45, .21); } b('linen', -.04, LD * .36, .75, LW + .08, LD * .62, 1.02, .2); b('cloth', -.06, LD * .66, .8, LW + .12, LD * .24, 1.02, .2); },
             side() { b('oak', 0, 0, .4, LW, LD, 1.3); b('lamp', LW / 2 - .2, LD / 2 - .2, 1.7, .4, .4, .6); },
       wardrobe() { const n = Math.max(2, Math.round(LW / 1.6)), keep = cur; b('white', 0, 0, 0, LW, LD, 7); doors('linen', n, LD, .25, 6.95); for (let i = 1; i < n; i += 2) b('dark', i * LW / n - .04, LD + .05, 3, .08, .06, 1.6);
-        layer('full' + Math.round(z / FF)); b('white', 0, 0, 7, LW, LD, 2.95); doors('linen', n, LD, 7.05, 9.9); cur = keep; }, // the loft doors show when the ceiling is on
+        layer('full' + Math.round(z / FF)); const up = z === floors[TOP].z ? 1.4 : 2.95; b('white', 0, 0, 7, LW, LD, up); doors('linen', n, LD, 7.05, 6.95 + up); cur = keep; }, // the loft doors show when the ceiling is on
       seat() { b('white', 0, 0, 0, LW, LD, 1.35); doors('oak', 4, LD, .1, 1.3); b('cloth', 0, 0, 1.35, LW, LD + .05, .32, .12); [[.3, 'throw'], [1.7, 'linen'], [LW - 1.6, 'throw']].forEach(p => b(p[1], p[0], .05, 1.6, 1.3, .4, 1.1, .18)); },
       bunk() { [[0, .4], [0, 4.6]].forEach(([q, h]) => { b('oak', 0, 0, h, LW, LD, .5); b('linen', .1, .12, h + .5, LW - .2, LD - .24, .5, .14); b('white', .5, .3, h + .9, LW - 1, 1.2, .4, .18); b('cloth', .05, LD * .4, h + .52, LW - .1, LD * .56, .56, .14); }); [[0, 0], [LW - .2, 0], [0, LD - .2], [LW - .2, LD - .2]].forEach(p => b('oak', p[0], p[1], 0, .2, .2, 6.6)); [0, LW - .12].forEach(q => b('oak', q, 0, 6.1, .12, LD - (q ? 0 : 0), .3)); b('oak', 0, 0, 6.1, LW, .12, .3); b('oak', .5, LD, 0, .14, .14, 5.6); b('oak', 1.9, LD, 0, .14, .14, 5.6); for (let i = 1; i < 6; i++) b('oak', .5, LD, i * .9, 1.5, .12, .12); },
       handshower() { b('steel', LW / 2, 0, 3, .06, .08, 3.2); b('steel', LW / 2 - .1, .05, 5.9, .28, .3, .1); b('steel', LW / 2 - .15, 0, 2.8, .4, .2, .15); },
@@ -163,6 +163,13 @@ sofa() { b('cloth', 0, 0, .4, LW, LD, .7, .1); b('cloth', 0, 0, .5, LW, .6, 2.1,
       ucounter() { base(); b('steel', .5, .3, 2.95, 1.6, 1.1, .03); },
       wc() { b('white', 0, 0, 0, LW, .5, 3.6); b('ceramic', .08, .45, .7, LW - .16, LD - .45, .68, .3); b('ceramic', .06, .45, 1.36, LW - .12, LD - .45, .1, .045); b('steel', LW / 2 - .3, .5, 2.9, .6, .04, .35); },
       basin() { b('oak', 0, 0, 1.6, LW, LD, .9); b('ceramic', -.03, 0, 2.5, LW + .06, LD + .03, .32, .06); b('steel', LW / 2 - .04, .15, 2.8, .08, .4, .6); b('mirror', 0, .02, 3.8, LW, .05, 2.6); b('lamp', .1, .02, 6.5, LW - .2, .1, .1); },
+      cupwall() { b('white', 0, 0, 0, LW, LD, 5.6); doors('oak', Math.round(LW / 2), LD, .25, 5.5); },
+      mat() { const n = Math.round(LW / 2), k = Math.round(LD / 2), c = ['leaf2', 'n1', 'red', 'n2']; for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) b(c[(i + 2 * j + (j >> 1)) % 4], i * LW / n + .02, j * LD / k + .02, .02, LW / n - .04, LD / k - .04, .08); },
+      ktable() { cyl('white', x + w / 2, y + d / 2, z + 1.5, w / 2, .1); cyl('leaf2', x + w / 2, y + d / 2, z, .25, 1.5); cyl('leaf2', x + w / 2, y + d / 2, z, .8, .06); },
+      kchair() { b('red', 0, 0, .85, LW, LD, .09, .03); b('red', 0, 0, .94, LW, .09, .95, .03); legs('oak', .85, .05, .09); },
+      slide() { [[.1, .2], [LW - .25, .2], [.1, 1.5], [LW - .25, 1.5]].forEach(p => b('oak', p[0], p[1], 0, .15, .15, 3.6)); b('oak', .1, .2, 2.2, LW - .2, 1.45, .12); [.5, 1, 1.5].forEach(q => b('oak', .25, .1, q, LW - .5, .3, .1)); for (let i = 0; i < 12; i++) b('leaf2', .3, 1.6 + i * .36, 2.2 - i * .18, LW - .6, .38, .12); },
+      kwc() { b('white', 0, 0, 0, LW, .4, 2.8); b('ceramic', .06, .35, .35, LW - .12, LD - .35, .6, .25); b('ceramic', .04, .35, .93, LW - .08, LD - .35, .08, .04); b('steel', LW / 2 - .25, .4, 2.1, .5, .04, .3); },
+      kbasin() { b('oak', 0, 0, .9, LW, LD, .75); b('ceramic', -.03, 0, 1.65, LW + .06, LD + .03, .3, .06); b('steel', LW / 2 - .04, .15, 1.9, .08, .35, .5); b('mirror', 0, .02, 2.8, LW, .05, 1.8); },
       shower() { b('glass', 0, LD, 0, LW * .55, .06, 6.8); b('steel', LW / 2, 0, 6.6, .08, 1.3, .08); b('steel', LW / 2 - .3, 1, 6.5, .7, .7, .06); b('dark', .4, .05, .03, LW - .8, .25, .03); },
 plant() { model('plant', w * 1.45); },
       solar() { // raised roof: 2 rows, walkway, 2 rows. ly runs from the low front edge to the high back edge
@@ -215,8 +222,9 @@ plant() { model('plant', w * 1.45); },
     f.rooms.forEach(r => { if (!i && r.open || r.f === 'shaft') return; (r.parts || [[r.x, r.y, r.w, r.d]]).forEach(p => box(r.f, p[0], p[1], z - .04, p[2], p[3], .05)); });
     if (i === TOP) { box('roof', 0, FY, z - .04, 20.6, D - FY, .045); box('roof', 20.6, 1.9, z - .04, 9.4, D - 1.9, .045); } else { const x = i ? .7 : LANE.x1; box('tile', x, FY + .1, z - .04, 20.8 - x, 15.9, .045); box('tile', x, 1.1, z - .04, 29.3 - x, 15, .045); box('tile', .7, 16.1, z - .04, 28.6, 21.2, .045); }
     if (i) box('stone', S.x0, S.y0 - .1, z - .5, S.x1 - S.x0, .1, .52);
-    f.items.forEach(it => { const own = it[0] === 'solar' ? 'top' : it[0] === 'car' ? (it[2] > 0 ? 'car1' : 'car0') : it[0] === 'bike' ? 'car0' : 0; if (own) layer(own); item(it, z); if (own) layer('base' + i); });
-    if (i === TOP) { [[0, FY, 20.5, .5], [0, D - .5, W, .5], [0, FY + .5, .5, D - FY - 1], [W - .5, 1.94, .5, D - 2.44]].forEach(r => { box('out', r[0], r[1], z - .04, r[2], r[3], 3.4); box('band', r[0] - .06, r[1] - .06, z + 3.36, r[2] + .12, r[3] + .12, .14); }); }
+    f.items.forEach(it => { const own = it[0] === 'solar' ? 'top' : it[0] === 'car' ? (it[2] > 0 ? 'car1' : 'car0') : it[0] === 'bike' ? 'car0' : !i && /round|chair/.test(it[0]) ? 'party' : 0; if (own) layer(own); item(it, z); if (own) layer('base' + i); });
+    if (f.school) { layer('school'); f.school.forEach(it => item(it, z)); layer('base' + i); }
+    if (i === TOP) { [[0, FY, 20.5, .5], [0, FY + .5, .5, 16.325 - FY - .5], [W - .5, 1.94, .5, 14.385]].forEach(r => { box('out', r[0], r[1], z - .04, r[2], r[3], 3.4); box('band', r[0] - .06, r[1] - .06, z + 3.36, r[2] + .12, r[3] + .12, .14); }); }
     else { // stair flight up from this floor
       const r = FF / 18, t = (S.yL - S.y0) / 8;
       for (let n = 1; n <= 8; n++) { const h = n * r; box('band', S.x0, S.y0 + (n - 1) * t, z + Math.max(0, h - 1.1), 4, t, Math.min(h, 1.1) - .08); box('stone', S.x0, S.y0 + (n - 1) * t - .06, z + h - .08, 4, t + .06, .08);
@@ -230,16 +238,17 @@ plant() { model('plant', w * 1.45); },
     layer('full' + i); f.walls.forEach(w => buildWall(w, z, H));
     if (!i) { COLS.forEach(p => box('wall', p[0] - .5, p[1] - .5, CUT, 1, 1, H - CUT)); [[FY + .9, .7], [1.7, 15.2]].forEach(([a, b]) => box('linen', LANE.x1 - .17, Math.min(a, b), H - .45, .34, Math.abs(b - a), .42)); } // roll-down blinds between lane and hall
     if (i < TOP) { // ceiling fans, downlights and curtains
-      [[[15.8, -7], [16.5, 7], [25, 11], [17, 20], [9, 31.5], [21.5, 31.5]], [[7.5, -9], [8, 7], [22, 9], [7, 31.6], [22.5, 31.6]], [[7.5, -9], [21.5, 6.5], [22, 19], [6.7, 31.6], [23, 31]]][i].forEach(([fx, fy], n) => { const t = z + FF - .5; cyl('white', fx, fy, t - .15, .25, .15); cyl('white', fx, fy, t - 1.1, .05, 1); cyl('white', fx, fy, t - 1.4, .38, .32, .3); for (let q = 0; q < 3; q++) { const an = q * 2.094 + n * .5, g = new T.BoxGeometry(1.75, .035, .42).rotateX(.16).translate(1.2, 0, 0).rotateY(an); solid('white', g, fx, fy, t - 1.24); } });
+      [[[15.8, -7], [16.5, 7], [25, 11], [17, 20], [9, 31.5], [21.5, 31.5]], [[7.5, -9], [21.5, 6.5], [22, 19], [6.7, 31.6], [23, 31]]][i].forEach(([fx, fy], n) => { const t = z + FF - .5; cyl('white', fx, fy, t - .15, .25, .15); cyl('white', fx, fy, t - 1.1, .05, 1); cyl('white', fx, fy, t - 1.4, .38, .32, .3); for (let q = 0; q < 3; q++) { const an = q * 2.094 + n * .5, g = new T.BoxGeometry(1.75, .035, .42).rotateX(.16).translate(1.2, 0, 0).rotateY(an); solid('white', g, fx, fy, t - 1.24); } });
       [[5, -10], [15, -10], [25, -10], [9, -3], [17, -3], [5, 3.2], [15, 3.2], [25, 3.2], [5, 9.4], [15, 9.4], [25, 9.4], [19, 15], [19, 20], [19, 24.5], [25, 12.7], [5, 28], [10, 35], [15, 31], [25, 29], [25, 35]].forEach(p => { cyl('lamp', p[0], p[1], z + FF - .53, .2, .03); });
       // storage lofts above the bathrooms, opened from the landing
-      (i === 2 ? [[.75, 16.7, 8.6, 4.25, 9.74]] : []).forEach(q => { box('white', q[0], q[1], z + 7.65, q[2], q[3], .12); cyl('lamp', q[0] + q[2] * .6, q[1] + 2.1, z + 7.62, .2, .03); for (let k = 0; k < 2; k++) box('linen', q[4], q[1] + k * q[3] / 2 + .02, z + 7.8, .06, q[3] / 2 - .04, 2); });
+      (i === 1 ? [[.75, 16.7, 8.6, 4.25, 9.74]] : []).forEach(q => { box('white', q[0], q[1], z + 7.65, q[2], q[3], .12); cyl('lamp', q[0] + q[2] * .6, q[1] + 2.1, z + 7.62, .2, .03); for (let k = 0; k < 2; k++) box('linen', q[4], q[1] + k * q[3] / 2 + .02, z + 7.8, .06, q[3] / 2 - .04, 2); });
       if (i) f.walls.filter(w => w.t > .5).forEach(w => w.ops.filter(o => o.k === 'win' && o.w > 2.2 && !(o.c > 20.5 && w.y1 < 0 && PLAN.horiz(w))).forEach(o => [-1, 1].forEach(e => curtain(w, o, e, z))));
     }
+    if (i === TOP) f.walls.filter(w => w.y1 > 30 && PLAN.horiz(w)).forEach(w => w.ops.forEach(o => [-1, 1].forEach(e => curtain(w, o, e, z))));
     { box('steel', 5.64, 19.6, z + 6.6, .07, .8, .8); box('steel', 6.5, 21.32, z + 6.6, .8, .07, .8); } // exhaust fans into the duct
     layer('cut' + i); f.walls.forEach(w => buildWall(w, z, CUT, true)); if (i) cyl('white', 6.5, 19.8, z, .19, CUT);
     if (i) { layer('base' + i); [[-.02, FY - .02, W + .04, .02], [-.02, D, W + .04, .02], [-.02, FY, .02, D - FY], [W, FY, .02, D - FY]].forEach(q => box('out', q[0], q[1], z - .5, q[2], q[3], .5)); } // painted slab edge
-    if (i === 1 || i === 2) { // flat washable tile panel around the left front windows
+    if (i === 1) { // flat washable tile panel around the left front windows
       layer('full' + i); const o = f.walls[2].ops[0], p0 = .8, p1 = 12, l = o.c - o.w / 2, r = o.c + o.w / 2, z0 = z - .5, z1 = z + FF - .5; [[p0, l, z0, z1], [r, p1, z0, z1], [l, r, z0, z + o.s], [l, r, z + o.h, z1]].forEach(q => box('clad', q[0], FY - .12, q[2], q[1] - q[0], .1, q[3] - q[2]));
     }
   });
@@ -248,15 +257,15 @@ plant() { model('plant', w * 1.45); },
   layer('up0'); cyl('lamp', 27.3, -7.97, 8.2, .2, .03);
   layer('top'); { // one roof over the whole terrace: solar panels slope to the front, insulated sheets slope to the back
     const z = floors[TOP].z, fall = .06, ya = .9, yb = 38.9, top = y => 11.85 - (y - ya) * fall, sl = Math.atan(fall), len = (yb - ya) / Math.cos(sl), my = (ya + yb) / 2;
-    box('out', 20.1, -14.7, z + 8.5, 9.95, 16.85, .4); box('out', 0, 16.3, z + 8.5, 8.05, 9.65, .35);
+    box('out', 20.1, -14.7, z + 8.5, 9.95, 16.85, .4); box('out', 0, 16.3, z + 8.53, W, D - 16.3, .35); box('slab', E, 16.7, z + 8.48, W - 2 * E, D - E - 16.7, .05);
     solid('sheet', new T.BoxGeometry(30.2, .2, len).rotateX(-sl), 15, my, z + top(my)); for (let x = .4; x < 30; x += 1.4) solid('sheet', new T.BoxGeometry(.18, .12, len).rotateX(-sl), x, my, z + top(my) + .14);
     [.25, 7.7, 15, 22.3, 29.75].forEach(x => solid('steel', new T.BoxGeometry(.2, .28, len).rotateX(-sl), x, my, z + top(my) - .24)); [19.5, 37.75].forEach(y => box('dark', 0, y - .15, z + top(y) - .7, 30, .3, .32));
-    [[.25, 37.75, 3.5], [15, 37.75, 3.5], [29.75, 37.75, 3.5], [.25, 19.5, 8.8], [7.84, 19.5, 8.8], [15, 19.5, 0], [29.75, 19.5, 3.5]].forEach(([x, y, h]) => box('dark', x - .16, y - .16, z + h, .32, .32, top(y) - .7 - h));
+    [[.25, 37.75, 8.8], [15, 37.75, 8.8], [29.75, 37.75, 8.8], [.25, 19.5, 8.8], [7.84, 19.5, 8.8], [15, 19.5, 8.8], [29.75, 19.5, 8.8]].forEach(([x, y, h]) => box('dark', x - .16, y - .16, z + h, .32, .32, top(y) - .7 - h));
     box('steel', 0, yb - .05, z + top(yb) - .25, 30, .42, .3); box('steel', .1, yb, 0, .24, .24, z + top(yb) - .2); // back gutter and downpipe
     [[6.5, 19.8], [7.1, 20.4]].forEach(q => cyl('white', q[0], q[1], z + 8.8, .17, 4.2)); // drain vent and fan pipe
     // roll-down blinds, shown rolled up
-    [[.6, -14.4, 14.1, .3], [15.3, -14.4, 5, .3], [.6, 37.5, 14.1, .3], [15.3, 37.5, 14.1, .3], [.1, -13.9, .3, 14.8], [.1, 1.8, .3, 14.3], [29.6, 2.2, .3, 17], [.1, 26.2, .3, 11], [29.6, 19.8, .3, 17.4]].forEach(q => box('linen', q[0], q[1], z + 8.75, q[2], q[3], .34));
-    [[6, -7, 11.1], [15, -7, 11.1], [8, 9, 11.3], [22, 8, 11.4], [19, 21, 10.6], [9, 31, 9.9], [20, 31, 9.9]].forEach(([fx, fy, h], n) => { const t = z + h - .3; cyl('white', fx, fy, t - 1.1, .05, 1.1); cyl('white', fx, fy, t - 1.4, .38, .32, .3); cyl('lamp', fx + 3, fy, z + h - .4, .2, .05); for (let q = 0; q < 3; q++) { const g = new T.BoxGeometry(1.75, .035, .42).rotateX(.16).translate(1.2, 0, 0).rotateY(q * 2.094 + n * .5); solid('white', g, fx, fy, t - 1.24); } });
+    [[.6, -14.4, 14.1, .3], [15.3, -14.4, 5, .3], [.1, -13.9, .3, 14.8], [.1, 1.8, .3, 14.3], [29.6, 2.2, .3, 13.9]].forEach(q => box('linen', q[0], q[1], z + 8.75, q[2], q[3], .34));
+    [[6, -7, 11.1], [15, -7, 11.1], [8, 9, 11.3], [22, 8, 11.4], [18, 21, 8.7], [6.5, 31.6, 8.7], [21, 31.6, 8.7]].forEach(([fx, fy, h], n) => { const t = z + h - .3; cyl('white', fx, fy, t - 1.1, .05, 1.1); cyl('white', fx, fy, t - 1.4, .38, .32, .3); cyl('lamp', fx + 3, fy, z + h - .4, .2, .05); for (let q = 0; q < 3; q++) { const g = new T.BoxGeometry(1.75, .035, .42).rotateX(.16).translate(1.2, 0, 0).rotateY(q * 2.094 + n * .5); solid('white', g, fx, fy, t - 1.24); } });
   }
 
   layer('site'); {
@@ -289,14 +298,14 @@ plant() { model('plant', w * 1.45); },
     groups.top.g.visible = level < 0; groups.up0.g.visible = level !== 0;
   }
 
-  const cars = n => { groups.car0.g.visible = n > 0; groups.car1.g.visible = n > 1; }; // the outer car stays longest: it can leave on its own
+  const cars = n => { groups.car0.g.visible = n > 0; groups.car1.g.visible = n > 1; groups.school.g.visible = n < 0; groups.party.g.visible = n >= 0; }; // the outer car stays longest: it can leave on its own
 
   /* walls you cannot walk through, per floor: [x0,y0,x1,y1] */
   const solids = floors.map((f, i) => {
     const out = [];
     f.walls.forEach(w => { let a = PLAN.start(w); const add = (s, e) => { if (e - s > .01) { const r = PLAN.strip(w, s, e); out.push([r.x, r.y, r.x + r.w, r.y + r.d]); } };
       [...w.ops].sort((p, q) => p.c - q.c).forEach(o => { if (o.s > 0 || o.k === 'steel') return; const third = o.w / 3, s0 = o.c - o.w / 2, e0 = o.c + o.w / 2; add(a, o.k === 'slide' ? s0 + third : o.k === 'fold' ? s0 + o.w / 6 : s0); a = o.k === 'slide' ? e0 - third : o.k === 'fold' ? e0 - o.w / 6 : e0; }); add(a, PLAN.end(w)); });
-    if (i === TOP) out.push([0, FY, W, FY + .5], [0, D - .5, W, D], [0, FY, .5, D], [W - .5, FY, W, D], [14.8, 1.1, 15.2, 1.5], [14.8, 19.3, 15.2, 19.7]);
+    if (i === TOP) out.push([0, FY, W, FY + .5], [0, D - .5, W, D], [0, FY, .5, D], [W - .5, FY, W, D], [14.8, 1.1, 15.2, 1.5]);
     if (!i) out.push([PLOT.x0, PLOT.y0 - 8, PLOT.x1, PLOT.y0 - 7.5], [PLOT.x0, PLOT.y1 - .5, PLOT.x1, PLOT.y1], [PLOT.x0, PLOT.y0 - 8, PLOT.x0 + .5, PLOT.y1], [PLOT.x1 - .5, PLOT.y0 - 8, PLOT.x1, PLOT.y1], ...COLS.map(p => [p[0] - .5, p[1] - .5, p[0] + .5, p[1] + .5]));
     return out;
   });

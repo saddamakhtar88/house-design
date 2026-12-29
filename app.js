@@ -76,12 +76,12 @@
   function setLevel(l, move = true) {
     if (walk) leave(); level = l; MODEL.show(l); lampHeight(Math.max(l, 0)); renderer.shadowMap.needsUpdate = true;
     const far = Math.max(1, 1.25 / cam.aspect), near = compact.matches ? Math.max(1.06, .93 / cam.aspect) : far;
-    if (move) l < 0 ? goTo(new T.Vector3(48, 36, 104).multiplyScalar(far), new T.Vector3(0, 18, 7)) : goTo(new T.Vector3(10 * near, floors[l].z + 62 * near, 7 + 36 * near), new T.Vector3(0, floors[l].z, compact.matches ? 9 : 8));
-    $('blurb').textContent = l < 0 ? `${built().toLocaleString('en-IN')} sq ft on three floors, with parking inside, plus a fully shaded terrace. Drag to turn, scroll or pinch to zoom.` : floors[l].blurb;
+    if (move) l < 0 ? goTo(new T.Vector3(43, 32, 95).multiplyScalar(far), new T.Vector3(0, 14, 7)) : goTo(new T.Vector3(10 * near, floors[l].z + 62 * near, 7 + 36 * near), new T.Vector3(0, floors[l].z, compact.matches ? 9 : 8));
+    $('blurb').textContent = l < 0 ? `${built().toLocaleString('en-IN')} sq ft: playschool and gathering hall with parking, your home, and a guest suite with a shaded terrace. Drag to turn, scroll or pinch to zoom.` : floors[l].blurb;
     $('cars').hidden = l !== 0; drawNav(); drawLabels(); if (tab === 'rooms' || tab === 'plans') drawPanel();
     history.replaceState(null, '', '#' + views[l + 1].id); redraw();
   }
-  const built = () => Math.round((W * (D - HOUSE.FY) * 3 + 9.5 * 16.4 + 8.03 * 9.63) / 10) * 10; // three floors, stair room and terrace toilets
+  const built = () => Math.round((W * (D - HOUSE.FY) * 2 + 9.5 * 16.4 + W * 21.7) / 10) * 10; // two floors, stair room and guest suite
   let cars = 2;
   function setCars(n) { cars = n; MODEL.cars(n); $('cars').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === n)); renderer.shadowMap.needsUpdate = true; if (tab === 'plans') drawPanel(); redraw(); }
   $('cars').addEventListener('click', e => { if (e.target.dataset.n) setCars(+e.target.dataset.n); });
